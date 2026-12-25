@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESKA - Aplikasi Try Out TKA SD 2027</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pusmendik: {
+                            dark: '#0b2545',
+                            primary: '#133c6e',
+                            hover: '#081b33',
+                            light: '#E6EEF8',
+                            bg: '#F4F6F9',
+                        },
+                        anbk: {
+                            ragu: '#F59E0B',
+                            raguHover: '#D97706',
+                            selesai: '#DC2626',
+                            selesaiHover: '#B91C1C',
+                            sukses: '#16A34A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Pecahan bertumpuk presisi khas soal matematika */
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            padding: 0 0.22rem;
+            font-size: 0.92em;
+            line-height: 1.1;
+        }
+        .fraction > .num {
+            border-bottom: 1.5px solid #1f2937;
+            padding: 0 0.16rem 0.1rem;
+        }
+        .fraction > .den {
+            padding: 0.1rem 0.16rem 0;
+        }
+        .mixed-num {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+        }
+
+        /* Custom radio button khas ANBK */
+        .anbk-option input[type="radio"]:checked + .option-circle {
+            background-color: #0f5da8;
+            border-color: #0f5da8;
+            color: #FFFFFF;
+        }
+        .anbk-option input[type="radio"]:checked ~ .option-card {
+            border-color: #0f5da8;
+            background-color: #E8F2FC;
+        }
+
+        /* Custom checkbox PGK khas ANBK */
+        .anbk-checkbox input[type="checkbox"]:checked + .check-box {
+            background-color: #0f5da8;
+            border-color: #0f5da8;
+            color: #FFFFFF;
+        }
+        .anbk-checkbox input[type="checkbox"]:checked ~ .option-card {
+            border-color: #0f5da8;
+            background-color: #E8F2FC;
+        }
+
+        /* Scrollbar halus */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Transisi drawer */
+        #drawer-soal {
+            transition: transform 0.25s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-pusmendik-bg text-gray-800 font-sans min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER ATAS (NAVBAR) ==================== -->
+    <header class="bg-pusmendik-dark text-white shadow-md sticky top-0 z-40">
+        <div class="w-full px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Kiri: Logo & Judul -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm flex-shrink-0">
+                    <!-- Logo TESKA -->
+                    <svg class="w-6 h-6 text-pusmendik-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="3" width="16" height="18" rx="3"/>
+                        <path d="M8 9h8"/>
+                        <path d="M12 9v7"/>
+                        <path d="M8.5 16.5l2 2 5-4.5"/>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <div class="flex items-center space-x-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-wide">TESKA</h1>
+                        <span class="bg-white/20 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full border border-white/30">Versi T.O1</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-blue-100 font-medium">Aplikasi Try Out TKA SD 2027</p>
+                </div>
+            </div>
+
+            <!-- Kanan: Info Peserta & Logout -->
+            <div id="header-user-info" class="hidden flex items-center space-x-3 sm:space-x-4">
+                <div class="text-right hidden sm:block leading-tight">
+                    <div id="nav-nama-peserta" class="text-sm font-bold truncate max-w-[200px]">Nama Peserta</div>
+                    <div id="nav-sekolah-peserta" class="text-xs text-blue-100 truncate max-w-[200px]">Asal Sekolah</div>
+                </div>
+                <button onclick="openLogoutModal()" title="Keluar / Logout"
+                    class="flex items-center space-x-1.5 bg-pusmendik-primary hover:bg-blue-800 border border-blue-300/50 text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden sm:inline">Logout</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-1 flex flex-col w-full">
+
+        <!-- 1. HALAMAN LOGIN / DASHBOARD PESERTA -->
+        <section id="view-login" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+            <div class="w-full max-w-lg bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                <div class="bg-pusmendik-primary text-white px-6 py-5 border-b-4 border-pusmendik-dark">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                            <i class="fa-solid fa-user-graduate text-xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold">Selamat Datang</h2>
+                            <p class="text-xs sm:text-sm text-blue-100">Aplikasi Try Out TKA SD 2027 - Wilcambidik Kemiri</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="form-login" class="p-6 space-y-4">
+                    <div>
+                        <label for="input-nama" class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fa-regular fa-user text-pusmendik-primary mr-1"></i> Nama Lengkap Peserta
+                        </label>
+                        <input type="text" id="input-nama" required placeholder="Masukkan nama lengkap sesuai absen"
+                            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pusmendik-primary focus:border-pusmendik-primary outline-none text-sm transition">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-kelas" class="block text-sm font-semibold text-gray-700 mb-1">
+                                <i class="fa-solid fa-chalkboard-user text-pusmendik-primary mr-1"></i> Kelas
+                            </label>
+                            <select id="input-kelas"
+                                class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pusmendik-primary focus:border-pusmendik-primary outline-none text-sm bg-white">
+                                <option value="Kelas 5">Kelas 5</option>
+                                <option value="Kelas 6" selected>Kelas 6</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="input-tanggal" class="block text-sm font-semibold text-gray-700 mb-1">
+                                <i class="fa-regular fa-calendar text-pusmendik-primary mr-1"></i> Tanggal Ujian
+                            </label>
+                            <input type="text" id="input-tanggal" readonly
+                                class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 bg-gray-100 text-gray-700 font-medium outline-none text-sm cursor-not-allowed">
+                        </div>
+                    </div>
+
+                    <!-- Asal Sekolah (39 Sekolah Wilcambidik Kemiri) -->
+                    <div>
+                        <label for="input-sekolah" class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fa-solid fa-school text-pusmendik-primary mr-1"></i> Asal Sekolah
+                        </label>
+                        <select id="input-sekolah" required
+                            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pusmendik-primary focus:border-pusmendik-primary outline-none text-sm bg-white">
+                            <option value="">-- Pilih Asal Sekolah --</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="input-mapel" class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fa-solid fa-book-open text-pusmendik-primary mr-1"></i> Mata Pelajaran
+                        </label>
+                        <select id="input-mapel" required
+                            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pusmendik-primary focus:border-pusmendik-primary outline-none text-sm bg-white">
+                            <option value="Matematika" selected>Matematika</option>
+                            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-pusmendik-primary hover:bg-pusmendik-hover text-white font-bold py-3 px-4 rounded-lg shadow transition flex items-center justify-center space-x-2 text-sm sm:text-base mt-2">
+                        <span>LOGIN / LANJUTKAN</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <!-- Tombol Tes Koneksi di Halaman Depan User -->
+                    <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-gray-500">
+                            <i class="fa-solid fa-cloud text-pusmendik-primary mr-1"></i> Status Server Spreadsheet
+                        </span>
+                        <button type="button" id="btn-sync-sheets" onclick="simulateSyncSheets()"
+                            class="bg-green-600 hover:bg-green-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition shadow-sm">
+                            <i class="fa-solid fa-rotate mr-1"></i> Tes Koneksi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN KONFIRMASI TES -->
+        <section id="view-confirm" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+            <div class="w-full max-w-2xl bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                <div class="bg-pusmendik-light border-b border-blue-200 px-6 py-4 flex items-center space-x-3">
+                    <i class="fa-solid fa-clipboard-check text-2xl text-pusmendik-dark"></i>
+                    <div>
+                        <h2 class="text-lg font-bold text-pusmendik-dark">Konfirmasi Data Peserta</h2>
+                        <p class="text-xs text-gray-600">Pastikan data di bawah ini sudah benar sebelum memulai simulasi.</p>
+                    </div>
+                </div>
+
+                <div class="p-6 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                            <span class="block text-xs text-gray-500 font-medium">Kode NIK / Peserta</span>
+                            <span id="conf-kode" class="font-bold text-gray-800 tracking-wide">27-0000-0000</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                            <span class="block text-xs text-gray-500 font-medium">Status Tes</span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-green-100 text-green-700 mt-0.5">
+                                <i class="fa-solid fa-circle text-[8px] mr-1.5"></i> Tes Baru
+                            </span>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                            <span class="block text-xs text-gray-500 font-medium">Nama Lengkap Peserta</span>
+                            <span id="conf-nama" class="font-bold text-gray-800">-</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                            <span class="block text-xs text-gray-500 font-medium">Asal Sekolah</span>
+                            <span id="conf-sekolah" class="font-bold text-gray-800">-</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                            <span class="block text-xs text-gray-500 font-medium">Mata Pelajaran</span>
+                            <span id="conf-mapel" class="font-bold text-pusmendik-dark">-</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                            <span class="block text-xs text-gray-500 font-medium">Tanggal / Alokasi Waktu</span>
+                            <span id="conf-waktu" class="font-bold text-gray-800">-</span>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-200 pt-4">
+                        <label for="conf-token-input" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                            Masukkan Konfirmasi Token Tes:
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="conf-token-input" placeholder="Ketik token aktif"
+                                class="flex-1 px-3.5 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pusmendik-primary outline-none text-sm uppercase font-bold tracking-wider">
+                            <button type="button" onclick="startExam()"
+                                class="bg-pusmendik-primary hover:bg-pusmendik-hover text-white font-bold px-6 py-2.5 rounded-lg shadow transition text-sm flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-play"></i>
+                                <span>MULAI</span>
+                            </button>
+                        </div>
+                        <p id="conf-error" class="hidden text-xs text-red-600 font-medium mt-2">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Token konfirmasi tidak sesuai dengan token aktif!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. HALAMAN UJIAN (SPLIT-SCREEN CBT) -->
+        <section id="view-exam" class="hidden flex-1 flex flex-col">
+            <!-- Bar Info di bawah Header -->
+            <div class="bg-white border-b border-gray-200 px-4 sm:px-6 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-pusmendik-dark text-white px-3 py-1 rounded text-xs sm:text-sm font-bold tracking-wide">
+                        SOAL NOMOR <span id="badge-nomor-soal" class="text-base sm:text-lg ml-1">1</span>
+                    </div>
+                    <span id="badge-mapel" class="hidden md:inline-block bg-pusmendik-light text-pusmendik-dark px-2.5 py-1 rounded text-xs font-semibold">
+                        Matematika
+                    </span>
+                    <span id="badge-tipe" class="inline-block bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded text-[11px] font-semibold">
+                        Pilihan Ganda
+                    </span>
+                </div>
+
+                <div class="flex items-center space-x-3 sm:space-x-5">
+                    <!-- Pengatur Ukuran Font -->
+                    <div class="flex items-center space-x-1 text-gray-600 text-xs sm:text-sm border border-gray-300 rounded-md p-0.5 bg-gray-50">
+                        <span class="px-1.5 text-[11px] font-medium text-gray-500 hidden sm:inline">Ukuran:</span>
+                        <button type="button" onclick="changeFontSize(-1)" class="px-2 py-0.5 hover:bg-gray-200 rounded font-bold" title="Perkecil Teks">A-</button>
+                        <button type="button" onclick="changeFontSize(0)" class="px-2 py-0.5 hover:bg-gray-200 rounded font-bold" title="Ukuran Normal">A</button>
+                        <button type="button" onclick="changeFontSize(1)" class="px-2 py-0.5 hover:bg-gray-200 rounded font-bold" title="Perbesar Teks">A+</button>
+                    </div>
+
+                    <!-- Countdown Timer -->
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-gray-500 font-semibold hidden sm:inline">Sisa Waktu:</span>
+                        <div id="exam-timer" class="bg-slate-800 text-white font-mono font-bold px-3 py-1 rounded text-sm sm:text-base tracking-widest shadow-inner">
+                            60:00
+                        </div>
+                    </div>
+
+                    <!-- Tombol Daftar Soal -->
+                    <button type="button" onclick="toggleDrawer(true)"
+                        class="bg-pusmendik-primary hover:bg-pusmendik-hover text-white px-3 py-1.5 rounded text-xs sm:text-sm font-bold flex items-center space-x-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-table-cells"></i>
+                        <span class="hidden sm:inline">Daftar Soal</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Tengah Split-Screen -->
+            <div class="flex-1 p-3 sm:p-5 overflow-hidden">
+                <div class="max-w-[1440px] mx-auto h-full grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                    <!-- Sisi Kiri: Wacana / Stimulus -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col max-h-[60vh] lg:max-h-[calc(100vh-230px)] overflow-hidden">
+                        <div class="bg-gray-50 px-4 py-2.5 border-b border-gray-200 flex items-center space-x-2">
+                            <i class="fa-solid fa-file-lines text-pusmendik-primary text-sm"></i>
+                            <h3 class="text-xs sm:text-sm font-bold text-gray-700 uppercase tracking-wide">Wacana / Stimulus</h3>
+                        </div>
+                        <div id="soal-stimulus" class="p-4 sm:p-6 overflow-y-auto custom-scroll text-gray-800 leading-relaxed text-[15px]">
+                            <!-- Konten Stimulus -->
+                        </div>
+                    </div>
+
+                    <!-- Sisi Kanan: Pertanyaan & Opsi Jawaban -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col max-h-none lg:max-h-[calc(100vh-230px)] overflow-hidden">
+                        <div class="bg-gray-50 px-4 py-2.5 border-b border-gray-200 flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-circle-question text-pusmendik-primary text-sm"></i>
+                                <h3 class="text-xs sm:text-sm font-bold text-gray-700 uppercase tracking-wide">Pertanyaan & Jawaban</h3>
+                            </div>
+                            <span id="status-simpan" class="text-[11px] text-green-600 font-semibold hidden">
+                                <i class="fa-solid fa-check-double"></i> Tersimpan otomatis
+                            </span>
+                        </div>
+                        <div class="p-4 sm:p-6 overflow-y-auto custom-scroll flex-1">
+                            <div id="soal-pertanyaan" class="text-gray-900 font-semibold leading-relaxed mb-5 text-[15px]">
+                                <!-- Pertanyaan -->
+                            </div>
+                            <div id="soal-opsi" class="space-y-3">
+                                <!-- Opsi / Tabel Benar-Salah / PGK -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Navigasi Bawah -->
+            <div class="bg-white border-t border-gray-200 px-4 sm:px-6 py-3 sticky bottom-0 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+                <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-2">
+                    <button type="button" id="btn-prev" onclick="prevQuestion()"
+                        class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-3 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm flex items-center space-x-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        <span class="hidden sm:inline">Soal Sebelumnya</span>
+                        <span class="sm:hidden">Sebelumnya</span>
+                    </button>
+
+                    <label class="cursor-pointer select-none bg-anbk-ragu hover:bg-anbk-raguHover text-white font-bold px-4 sm:px-6 py-2.5 rounded-lg text-xs sm:text-sm flex items-center space-x-2 shadow-sm transition">
+                        <input type="checkbox" id="check-ragu" onchange="toggleRagu()" class="w-4 h-4 accent-amber-700 rounded cursor-pointer">
+                        <span>Ragu-ragu</span>
+                    </label>
+
+                    <button type="button" id="btn-next" onclick="nextQuestion()"
+                        class="bg-pusmendik-primary hover:bg-pusmendik-hover text-white font-bold px-3 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm flex items-center space-x-2 shadow-sm transition">
+                        <span class="hidden sm:inline">Soal Berikutnya</span>
+                        <span class="sm:hidden">Berikutnya</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. HALAMAN SELESAI / TERIMA KASIH -->
+        <section id="view-finish" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+            <div class="w-full max-w-lg bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden text-center">
+                <div class="bg-anbk-sukses text-white py-8 px-6">
+                    <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-check text-3xl"></i>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold">Tes Selesai</h2>
+                </div>
+                <div class="p-6 sm:p-8 space-y-4">
+                    <h3 class="text-base sm:text-lg font-bold text-gray-800">
+                        Terima Kasih Telah Mengikuti Aplikasi Try Out TKA SD 2027
+                    </h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Seluruh jawaban Anda telah tercatat pada sistem simulasi TESKA Wilcambidik Kemiri Kabupaten Purworejo. Anda dapat menutup halaman ini atau kembali ke dashboard peserta.
+                    </p>
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-pusmendik-dark font-medium">
+                        Peserta: <strong id="finish-nama">-</strong> | <strong id="finish-mapel">-</strong> | <strong id="finish-tanggal">-</strong>
+                    </div>
+
+                    <div id="sheet-status-box" class="rounded-lg p-3.5 text-sm font-semibold border flex items-center justify-center space-x-2 bg-gray-100 border-gray-300 text-gray-700">
+                        <i id="sheet-status-icon" class="fa-solid fa-spinner fa-spin"></i>
+                        <span id="sheet-status-text">Sedang mengirim jawaban ke server...</span>
+                    </div>
+
+                    <button type="button" onclick="resetToDashboard()"
+                        class="w-full bg-pusmendik-primary hover:bg-pusmendik-hover text-white font-bold py-3 rounded-lg shadow transition text-sm">
+                        <i class="fa-solid fa-house mr-1.5"></i> Kembali ke Dashboard Peserta
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER KREDIT ==================== -->
+    <footer class="bg-white border-t border-gray-200 py-3 px-4 text-center relative">
+        <p class="text-xs text-gray-600 font-medium">
+            Dikembangkan oleh <span class="text-pusmendik-dark font-bold">TIM IT Wilcambidik Kemiri</span>
+        </p>
+        <button type="button" onclick="openAdminAuth()" title="Akses Sistem Admin"
+            class="absolute right-3 bottom-2.5 text-gray-300 hover:text-gray-500 transition text-xs p-1">
+            <i class="fa-solid fa-gear"></i>
+        </button>
+    </footer>
+
+    <!-- ==================== DRAWER DAFTAR SOAL ==================== -->
+    <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-black/40 z-50"></div>
+    <aside id="drawer-soal" class="fixed top-0 right-0 h-full w-80 max-w-[90vw] bg-white shadow-2xl z-50 translate-x-full flex flex-col">
+        <div class="bg-pusmendik-dark text-white px-5 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-table-cells"></i>
+                <h3 class="font-bold text-base">Daftar Soal</h3>
+            </div>
+            <button type="button" onclick="toggleDrawer(false)" class="text-blue-200 hover:text-white text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-4 flex-1 overflow-y-auto custom-scroll">
+            <div id="grid-daftar-soal" class="grid grid-cols-5 gap-2.5 mb-6"></div>
+
+            <div class="border-t border-gray-200 pt-4 space-y-2 text-xs text-gray-600">
+                <div class="font-bold text-gray-700 mb-1">Keterangan:</div>
+                <div class="flex items-center space-x-2">
+                    <span class="w-5 h-5 rounded bg-pusmendik-dark border border-pusmendik-dark inline-block"></span>
+                    <span>Sedang dikerjakan</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="w-5 h-5 rounded bg-slate-700 border border-slate-700 inline-block"></span>
+                    <span>Sudah dijawab</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="w-5 h-5 rounded bg-anbk-ragu border border-anbk-ragu inline-block"></span>
+                    <span>Ragu-ragu</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="w-5 h-5 rounded bg-white border-2 border-gray-300 inline-block"></span>
+                    <span>Belum dijawab</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-gray-200 bg-gray-50">
+            <button type="button" onclick="toggleDrawer(false); attemptFinishExam();"
+                class="w-full bg-anbk-selesai hover:bg-anbk-selesaiHover text-white font-bold py-2.5 rounded-lg text-sm transition shadow-sm">
+                <i class="fa-solid fa-flag-checkered mr-1.5"></i> Selesai Tes
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== MODAL KONFIRMASI / PESAN UMUM ==================== -->
+    <div id="app-modal" class="hidden fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
+            <div id="modal-header" class="bg-pusmendik-dark text-white px-5 py-3.5 flex items-center space-x-2">
+                <i id="modal-icon" class="fa-solid fa-circle-info"></i>
+                <h3 id="modal-title" class="font-bold text-base">Konfirmasi</h3>
+            </div>
+            <div class="p-5">
+                <p id="modal-message" class="text-sm text-gray-700 leading-relaxed"></p>
+            </div>
+            <div id="modal-actions" class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end space-x-2"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL AUTH ADMIN ==================== -->
+    <div id="admin-auth-modal" class="hidden fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-sm w-full overflow-hidden">
+            <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-bold text-sm"><i class="fa-solid fa-shield-halved mr-2"></i>Otorisasi Admin</h3>
+                <button onclick="closeAdminAuth()" class="text-gray-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="verifyAdminPin(event)" class="p-5 space-y-3">
+                <label class="block text-xs font-semibold text-gray-600">Masukkan PIN Akses:</label>
+                <input type="password" id="admin-pin-input" required placeholder="••••••••"
+                    class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-slate-700 outline-none">
+                <p id="admin-pin-error" class="hidden text-xs text-red-600 font-medium">PIN tidak valid.</p>
+                <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-lg text-sm transition">
+                    Masuk Panel Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PANEL ADMIN ==================== -->
+    <div id="admin-panel-modal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="bg-slate-800 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base"><i class="fa-solid fa-screwdriver-wrench mr-2"></i>Panel Admin - Aplikasi Try Out TKA SD 2027</h3>
+                    <p class="text-[11px] text-slate-300">Pengaturan Token, Timer, Bank Soal & Sinkronisasi</p>
+                </div>
+                <button onclick="closeAdminPanel()" class="text-slate-300 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-6 overflow-y-auto custom-scroll space-y-4">
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-3">
+                    <h4 class="font-bold text-gray-800 text-xs uppercase tracking-wide"><i class="fa-solid fa-key mr-1 text-pusmendik-primary"></i> Pengaturan Token &amp; Durasi Timer</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="admin-token-input" class="block text-xs font-semibold text-gray-600 mb-1">Token Tes Aktif</label>
+                            <input type="text" id="admin-token-input" placeholder="TKA2026"
+                                class="w-full px-3 py-2 rounded border border-gray-300 text-sm uppercase font-bold outline-none focus:ring-2 focus:ring-pusmendik-primary">
+                        </div>
+                        <div>
+                            <label for="admin-timer-input" class="block text-xs font-semibold text-gray-600 mb-1">Durasi Timer (Menit)</label>
+                            <input type="number" id="admin-timer-input" min="1" placeholder="90"
+                                class="w-full px-3 py-2 rounded border border-gray-300 text-sm font-bold outline-none focus:ring-2 focus:ring-pusmendik-primary">
+                        </div>
+                    </div>
+                    <button type="button" onclick="saveAdminSettings()" class="bg-pusmendik-primary hover:bg-pusmendik-hover text-white font-bold px-4 py-2 rounded text-xs transition">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pengaturan
+                    </button>
+                </div>
+
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-3">
+                    <h4 class="font-bold text-gray-800 text-xs uppercase tracking-wide"><i class="fa-solid fa-file-code mr-1 text-pusmendik-primary"></i> Unduh &amp; Unggah Bank Soal (JSON)</h4>
+                    <p class="text-xs text-gray-500">Pilih mata pelajaran untuk mengunduh template/soal aktif dalam format JSON, mengunggah file JSON baru, atau mengirim (push) bank soal ke Google Spreadsheet.</p>
+                    <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                        <select id="admin-json-mapel" class="px-3 py-2 rounded border border-gray-300 text-xs font-semibold bg-white">
+                            <option value="Matematika">Matematika</option>
+                            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                        </select>
+                        <button type="button" onclick="downloadBankSoalJSON()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-3 py-2 rounded text-xs transition whitespace-nowrap">
+                            <i class="fa-solid fa-download mr-1"></i> Unduh JSON
+                        </button>
+                        <label class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-2 rounded text-xs transition text-center cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-upload mr-1"></i> Unggah JSON
+                            <input type="file" id="admin-json-file" accept=".json,application/json" class="hidden" onchange="handleUploadBankSoalJSON(event)">
+                        </label>
+                        <button type="button" onclick="pushBankSoalToSheet()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3 py-2 rounded text-xs transition whitespace-nowrap">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Push ke Spreadsheet
+                        </button>
+                    </div>
+                    <p id="admin-upload-status" class="hidden text-xs font-semibold text-pusmendik-dark"></p>
+                </div>
+
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 space-y-2">
+                    <h4 class="font-bold text-pusmendik-dark text-xs uppercase tracking-wide"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Integrasi Google Spreadsheet</h4>
+                    <p class="text-xs text-gray-600">Token dan durasi timer otomatis disinkronkan ke sheet <strong>Konfigurasi</strong> di Google Spreadsheet saat Anda menekan <strong>Simpan Pengaturan</strong>.</p>
+                </div>
+
+                <!-- Manajemen Bank Soal Spreadsheet (Terpisah per Mapel) -->
+                <div class="bg-emerald-50 p-4 rounded-lg border border-emerald-200 space-y-3">
+                    <h4 class="font-bold text-emerald-900 text-xs uppercase tracking-wide"><i class="fa-solid fa-table mr-1"></i> Bank Soal &amp; Gambar di Spreadsheet</h4>
+                    <p class="text-xs text-gray-700 leading-relaxed">
+                        Buat sheet terpisah <strong>Bank Soal Matematika</strong> dan <strong>Bank Soal Bahasa Indonesia</strong> di Spreadsheet. Admin dapat mengolah teks soal, opsi, kunci jawaban, dan menempelkan <strong>URL_Gambar</strong> (link Google Drive publik atau URL gambar langsung).
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="initBankSoalSheets()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-2 rounded text-xs transition">
+                            <i class="fa-solid fa-folder-plus mr-1"></i> Buat/Cek Sheet Bank Soal
+                        </button>
+                        <button type="button" onclick="syncBankSoalFromSheet('Matematika')" class="bg-pusmendik-primary hover:bg-pusmendik-hover text-white font-bold px-3 py-2 rounded text-xs transition">
+                            <i class="fa-solid fa-rotate mr-1"></i> Muat Matematika
+                        </button>
+                        <button type="button" onclick="syncBankSoalFromSheet('Bahasa Indonesia')" class="bg-pusmendik-primary hover:bg-pusmendik-hover text-white font-bold px-3 py-2 rounded text-xs transition">
+                            <i class="fa-solid fa-rotate mr-1"></i> Muat Bahasa Indonesia
+                        </button>
+                    </div>
+                    <p id="admin-bank-status" class="hidden text-xs font-semibold text-emerald-800"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APLIKASI ==================== -->
+    <script>
+        // Daftar 39 Sekolah Wilcambidik Kemiri Kabupaten Purworejo
+        const DAFTAR_SEKOLAH = [
+            "SD Negeri 1 Kedungpomahan",
+            "SD Negeri 2 Kedungpomahan",
+            "SD Negeri Dilem",
+            "SD Negeri Gentan",
+            "SD Negeri Girijoyo",
+            "SD Negeri Jatiwangsan",
+            "SD Negeri Kaliglagah",
+            "SD Negeri Kalimeneng",
+            "SD Negeri Kaliurip",
+            "SD Negeri Karangduwur",
+            "SD Negeri Karangluas",
+            "SD Negeri Kedunglo",
+            "SD Negeri Kemiri",
+            "SD Negeri Kemirikidul",
+            "SD Negeri Kemirilor",
+            "SD Negeri Kerep",
+            "SD Negeri Kluwung",
+            "SD Negeri Kroyokulon",
+            "SD Negeri Kroyolor",
+            "SD Negeri Loning",
+            "SD Negeri Pageron",
+            "SD Negeri Paitan",
+            "SD Negeri Purbayan",
+            "SD Negeri Rebug",
+            "SD Negeri Rejosari",
+            "SD Negeri Rejowinangun",
+            "SD Negeri Rowobayem",
+            "SD Negeri Samping",
+            "SD Negeri Sawangan",
+            "SD Negeri Semayu",
+            "SD Negeri Sukogelap",
+            "SD Negeri Sutoragan",
+            "SD Negeri Turus",
+            "SD Negeri Wanurojo",
+            "SD Negeri Winong",
+            "SD Negeri Wonosuko",
+            "SD Islam MY Habiebie",
+            "SD Muhammadiyah Kemiri",
+            "SD VIP Ma'arif NU 1 Kemiri"
+        ];
+
+        // Helper pecahan CSS
+        const frac = (n, d) => `<span class="fraction"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+        const mixed = (w, n, d) => `<span class="mixed-num"><span class="mr-0.5">${w}</span>${frac(n, d)}</span>`;
+
+        // Bank Soal Matematika (30 Soal Lengkap dari SOAL TRY OUT 3 MATEMATIKA KEMIRI (1).pdf)
+        const DEFAULT_QUESTIONS = {
+            "Matematika": [
+                // 1
+                {
+                    type: "pg",
+                    stimulus: `<div class="p-4 bg-blue-50 border border-blue-200 rounded-xl text-center">
+                        <p class="text-xs font-semibold text-pusmendik-dark uppercase tracking-wide mb-3">Operasi Hitung Campuran</p>
+                        <div class="text-xl sm:text-2xl font-bold text-gray-800 flex items-center justify-center flex-wrap gap-1.5">
+                            <span>150%</span> <span>&minus;</span> ${frac(2, 5)} <span>+</span> <span>2</span> <span>&times;</span> <span>0,50</span> <span>+</span> ${frac(1, 5)} <span>=</span> <span>...</span>
+                        </div>
+                    </div>`,
+                    question: `Hasil dari operasi hitung di atas adalah ....`,
+                    options: [frac(7, 10), frac(5, 50), frac(35, 10), frac(47, 50)]
+                },
+                // 2
+                {
+                    type: "pg",
+                    stimulus: `<p class="leading-relaxed">Harga bolpoin ${frac(3, 10)} harga buku tulis. Harga buku tulis ${frac(2, 5)} harga tempat pensil. Harga dua tempat pensil Rp 50.000,00.</p>`,
+                    question: `Jika Rani membeli 1 tempat pensil, 4 buku tulis dan 7 bolpoin, berapa total belanja Rani?`,
+                    options: [`Rp 294.000,00`, `Rp 102.000,00`, `Rp 86.000,00`, `Rp 72.000,00`]
+                },
+                // 3 (SVG Rak Sayuran)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Bu Darmi berbelanja di pasar. Ia membeli 3 ikat bayam, 1 kg cabai, dan 2 kg bawang merah.</p>
+                    <div class="flex flex-wrap justify-center gap-4 my-2">
+                        <!-- Rak Kiri -->
+                        <svg viewBox="0 0 210 210" class="w-48 sm:w-52 h-auto">
+                            <rect x="10" y="10" width="190" height="190" rx="18" fill="#b46b32" stroke="#7c4318" stroke-width="4"/>
+                            <rect x="22" y="25" width="166" height="48" rx="6" fill="#d9945a"/>
+                            <rect x="22" y="83" width="166" height="48" rx="6" fill="#d9945a"/>
+                            <rect x="22" y="141" width="166" height="48" rx="6" fill="#d9945a"/>
+                            <!-- Wortel -->
+                            <g transform="translate(30,30)">
+                                <path d="M12 20 L48 12 L46 22 Z" fill="#f97316"/>
+                                <path d="M8 30 L50 22 L48 32 Z" fill="#ea580c"/>
+                                <path d="M46 16 L58 8 M48 22 L60 20 M46 28 L58 34" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+                            </g>
+                            <text x="100" y="55" font-size="11" font-weight="bold" fill="#1f2937">Rp 2.250,00/kg</text>
+                            <!-- Brokoli -->
+                            <g transform="translate(30,88)">
+                                <rect x="18" y="22" width="10" height="16" rx="2" fill="#86efac"/>
+                                <circle cx="15" cy="18" r="9" fill="#16a34a"/>
+                                <circle cx="25" cy="14" r="10" fill="#15803d"/>
+                                <circle cx="32" cy="20" r="8" fill="#22c55e"/>
+                            </g>
+                            <text x="95" y="113" font-size="10.5" font-weight="bold" fill="#1f2937">Rp 10.450,00/ikat</text>
+                            <!-- Bawang Merah -->
+                            <g transform="translate(30,148)">
+                                <circle cx="16" cy="20" r="10" fill="#9d174d"/>
+                                <circle cx="29" cy="18" r="11" fill="#be185d"/>
+                                <circle cx="22" cy="26" r="10" fill="#831843"/>
+                                <path d="M29 7 L29 2 M16 10 L14 5" stroke="#fde68a" stroke-width="2"/>
+                            </g>
+                            <text x="100" y="171" font-size="11" font-weight="bold" fill="#1f2937">Rp 6.250,00/kg</text>
+                        </svg>
+                        <!-- Rak Kanan -->
+                        <svg viewBox="0 0 210 210" class="w-48 sm:w-52 h-auto">
+                            <rect x="10" y="10" width="190" height="190" rx="18" fill="#b46b32" stroke="#7c4318" stroke-width="4"/>
+                            <rect x="22" y="25" width="166" height="48" rx="6" fill="#d9945a"/>
+                            <rect x="22" y="83" width="166" height="48" rx="6" fill="#d9945a"/>
+                            <rect x="22" y="141" width="166" height="48" rx="6" fill="#d9945a"/>
+                            <!-- Cabai -->
+                            <g transform="translate(30,30)">
+                                <path d="M8 28 Q26 8 48 16 Q30 28 8 28 Z" fill="#dc2626"/>
+                                <path d="M16 34 Q36 16 54 24 Q38 36 16 34 Z" fill="#b91c1c"/>
+                                <path d="M48 16 L54 11 M54 24 L59 19" stroke="#15803d" stroke-width="2.5"/>
+                            </g>
+                            <text x="100" y="55" font-size="11" font-weight="bold" fill="#1f2937">Rp 8.500,00/kg</text>
+                            <!-- Bayam -->
+                            <g transform="translate(30,88)">
+                                <ellipse cx="16" cy="20" rx="10" ry="13" fill="#15803d" transform="rotate(-20 16 20)"/>
+                                <ellipse cx="28" cy="18" rx="10" ry="13" fill="#16a34a" transform="rotate(15 28 18)"/>
+                                <ellipse cx="22" cy="26" rx="9" ry="12" fill="#14532d"/>
+                            </g>
+                            <text x="95" y="113" font-size="10.5" font-weight="bold" fill="#1f2937">Rp 1.450,00/ikat</text>
+                            <!-- Tomat -->
+                            <g transform="translate(30,148)">
+                                <circle cx="17" cy="22" r="11" fill="#ef4444"/>
+                                <circle cx="32" cy="22" r="11" fill="#dc2626"/>
+                                <circle cx="24" cy="15" r="10" fill="#f87171"/>
+                                <path d="M24 5 L24 9 M17 11 L17 14 M32 11 L32 14" stroke="#16a34a" stroke-width="2"/>
+                            </g>
+                            <text x="100" y="171" font-size="11" font-weight="bold" fill="#1f2937">Rp 1.500,00/kg</text>
+                        </svg>
+                    </div>
+                    <p class="mt-2">Bu Darmi membayar belanjaan menggunakan tiga lembar uang sepuluh ribuan.</p>`,
+                    question: `Uang kembalian yang diterima Bu Darmi adalah ....`,
+                    options: [`Rp 25.350,00`, `Rp 14.150,00`, `Rp 5.650,00`, `Rp 4.650,00`]
+                },
+                // 4 (Benar/Salah)
+                {
+                    type: "bs",
+                    stimulus: `<p class="leading-relaxed">Sebuah toko kue kering memproduksi <strong>1.872 nastar</strong> pada tahap awal. Nastar tersebut dikemas ke dalam <strong>24 toples</strong> untuk didistribusikan ke pelanggan. Setiap pelanggan akan menerima satu toples nastar. Ada <strong>135 pelanggan</strong> yang harus dikirimi nastar pada hari itu.</p>`,
+                    question: `Berdasarkan informasi tersebut, tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut!`,
+                    statements: [
+                        `Jumlah nastar per toples adalah 78 buah`,
+                        `Jumlah nastar yang harus dikirimkan ke seluruh pelanggan dalam satu hari sebanyak 10.350 buah`,
+                        `Kekurangan nastar setelah produksi tahap awal adalah 8.568 buah`
+                    ]
+                },
+                // 5 (PGK)
+                {
+                    type: "pgk",
+                    stimulus: `<p class="leading-relaxed">Bu Maya mempunyai <strong>872 dag</strong> singkong. Sebanyak <strong>6.925 g</strong> singkong Bu Maya telah diolah menjadi tape.</p>`,
+                    question: `Berdasarkan informasi tersebut, manakah pernyataan berikut yang benar? <em>(Jawaban benar lebih dari satu)</em>`,
+                    options: [
+                        `Berat singkong semula sekitar 8 kg`,
+                        `Berat singkong yang diolah menjadi tape sekitar 7 kg`,
+                        `Berat singkong yang tersisa sekitar 2 kg`
+                    ]
+                },
+                // 6 (Benar/Salah)
+                {
+                    type: "bs",
+                    stimulus: `<p class="leading-relaxed">Sebuah kegiatan diskusi dimulai pukul <strong>08.00</strong>. Kegiatan diskusi dibagi dalam <strong>4 tahap</strong> dengan setiap tahap diberikan waktu <strong>1 jam 20 menit</strong>. Selama kegiatan diberikan <strong>3 kali waktu istirahat</strong>, masing-masing selama <strong>30 menit</strong>.</p>`,
+                    question: `Berdasarkan informasi tersebut, tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut!`,
+                    statements: [
+                        `Jumlah seluruh waktu kegiatan diskusi lebih dari 5 jam`,
+                        `Jumlah seluruh waktu istirahat lebih dari 2 jam`,
+                        `Kegiatan diskusi selesai sebelum pukul 15.00`
+                    ]
+                },
+                // 7 (PGK)
+                {
+                    type: "pgk",
+                    stimulus: `<p class="leading-relaxed">Di kebun nenek terdapat tanaman manggis, durian, dan rambutan. Umur tanaman manggis <strong>1 windu 5 tahun</strong>. Umur tanaman durian <strong>5 tahun 9 bulan</strong> lebih muda dari tanaman manggis. Umur tanaman rambutan <strong>15 bulan</strong> lebih tua dari tanaman durian.</p>`,
+                    question: `Berdasarkan informasi tersebut, manakah pernyataan berikut yang benar? <em>(Jawaban benar lebih dari satu)</em>`,
+                    options: [
+                        `Umur tanaman manggis 156 bulan`,
+                        `Umur tanaman durian 87 bulan`,
+                        `Umur tanaman rambutan 72 bulan`
+                    ]
+                },
+                // 8
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Untuk membuat 1 loyang bolu pisang, resep yang harus diperhatikan oleh Ibu adalah sebagai berikut.</p>
+                    <div class="max-w-xs mx-auto bg-amber-50 border-2 border-amber-300 rounded-xl p-4 shadow-sm">
+                        <h4 class="text-center font-extrabold text-amber-900 border-b border-amber-300 pb-2 mb-3">Resep Bolu Pisang</h4>
+                        <p class="text-xs font-bold text-gray-700 mb-2">Bahan-bahan :</p>
+                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-800">
+                            <li>350 g tepung terigu</li>
+                            <li><strong>150 g tepung maizena</strong></li>
+                            <li>120 g pisang</li>
+                            <li>280 g gula pasir</li>
+                        </ul>
+                    </div>`,
+                    question: `Berapa kilogram tepung maizena yang dibutuhkan Ibu untuk membuat 6 loyang bolu pisang?`,
+                    options: [`0,9 kg`, `1,2 kg`, `2,8 kg`, `9 kg`]
+                },
+                // 9 (SVG Trapesium siku-siku)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Perhatikan gambar bangun datar berikut!</p>
+                    <div class="flex justify-center my-3">
+                        <svg viewBox="0 0 320 210" class="w-full max-w-[320px] h-auto bg-white border border-gray-200 rounded-lg p-2">
+                            <!-- Trapesium ABCD siku-siku di B -->
+                            <polygon points="40,180 280,180 280,25 40,95" fill="#f8fafc" stroke="#1f2937" stroke-width="3.5" stroke-linejoin="round"/>
+                            <!-- Diagonal AC -->
+                            <line x1="40" y1="180" x2="280" y2="25" stroke="#1f2937" stroke-width="3"/>
+                            <!-- Sudut siku-siku di B -->
+                            <polyline points="258,180 258,158 280,158" fill="none" stroke="#1f2937" stroke-width="2.5"/>
+                            <!-- Busur sudut 50° di A -->
+                            <path d="M 78,180 A 38,38 0 0,0 71,158" fill="none" stroke="#0f5da8" stroke-width="2"/>
+                            <text x="84" y="168" font-size="14" font-weight="bold" fill="#0f5da8">50°</text>
+                            <!-- Busur sudut 20° di C -->
+                            <path d="M 235,38 A 46,46 0 0,0 243,49" fill="none" stroke="#0f5da8" stroke-width="2"/>
+                            <text x="206" y="60" font-size="14" font-weight="bold" fill="#0f5da8">20°</text>
+                            <!-- Label titik -->
+                            <text x="22" y="186" font-size="16" font-weight="bold" fill="#111827">A</text>
+                            <text x="288" y="186" font-size="16" font-weight="bold" fill="#111827">B</text>
+                            <text x="288" y="28" font-size="16" font-weight="bold" fill="#111827">C</text>
+                            <text x="20" y="96" font-size="16" font-weight="bold" fill="#111827">D</text>
+                        </svg>
+                    </div>`,
+                    question: `Besar sudut ACB adalah ....`,
+                    options: [`130&deg;`, `90&deg;`, `60&deg;`, `40&deg;`]
+                },
+                // 10 (SVG Piktogram Minuman)
+                {
+                    type: "pgk",
+                    stimulus: `<p class="mb-3">Diagram gambar berikut menunjukkan jumlah persediaan minuman yang ada di empat rak Toko Seger Bener.</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm border-collapse border border-gray-300 rounded-lg overflow-hidden">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-800">
+                                    <th class="border border-gray-300 px-3 py-2 text-left w-24">Nama Rak</th>
+                                    <th class="border border-gray-300 px-3 py-2 text-center">Jumlah Minuman</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="border border-gray-300 px-3 py-2 font-semibold">Rak A</td>
+                                    <td class="border border-gray-300 px-3 py-2">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            ${'<i class="fa-solid fa-bottle-water text-blue-600 text-xl"></i>'.repeat(3)}
+                                            <span class="w-2"></span>
+                                            ${'<i class="fa-solid fa-glass-water text-blue-500 text-lg"></i>'.repeat(2)}
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="bg-gray-50">
+                                    <td class="border border-gray-300 px-3 py-2 font-semibold">Rak B</td>
+                                    <td class="border border-gray-300 px-3 py-2">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            ${'<i class="fa-solid fa-bottle-water text-blue-600 text-xl"></i>'.repeat(3)}
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-gray-300 px-3 py-2 font-semibold">Rak C</td>
+                                    <td class="border border-gray-300 px-3 py-2">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            ${'<i class="fa-solid fa-bottle-water text-blue-600 text-xl"></i>'.repeat(4)}
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="bg-gray-50">
+                                    <td class="border border-gray-300 px-3 py-2 font-semibold">Rak D</td>
+                                    <td class="border border-gray-300 px-3 py-2">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            ${'<i class="fa-solid fa-bottle-water text-blue-600 text-xl"></i>'.repeat(2)}
+                                            <span class="w-2"></span>
+                                            ${'<i class="fa-solid fa-glass-water text-blue-500 text-lg"></i>'.repeat(3)}
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-6 mt-3 text-xs font-semibold text-gray-700 bg-blue-50 p-2.5 rounded-lg border border-blue-200">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bottle-water text-blue-600 text-lg"></i> Setiap botol mewakili 10 buah</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-glass-water text-blue-500 text-base"></i> Setiap gelas mewakili 6 buah</span>
+                    </div>`,
+                    question: `Berdasarkan informasi tersebut, manakah pernyataan berikut yang benar? <em>(Jawaban benar lebih dari satu)</em>`,
+                    options: [
+                        `Jumlah minuman di Rak B adalah yang paling sedikit diantara keempat rak`,
+                        `Jumlah minuman di Rak A adalah yang paling banyak diantara keempat rak`,
+                        `Jumlah minuman di Rak C memiliki 5 minuman lebih banyak daripada Rak D`
+                    ]
+                },
+                // 11
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Kios Buah Ceria menjual aneka buah antara lain apel, jeruk, pisang, mangga, dan semangka. Data stok awal buah dan penjualan buah setiap hari dicatat dalam tabel berikut.</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-pusmendik-light text-pusmendik-dark">
+                                    <th class="border border-gray-300 px-3 py-2 text-left">Jenis Buah</th>
+                                    <th class="border border-gray-300 px-3 py-2 text-center">Stok awal (dalam kg)</th>
+                                    <th class="border border-gray-300 px-3 py-2 text-center">Terjual (dalam kg)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-center">
+                                <tr><td class="border border-gray-300 px-3 py-1.5 text-left font-medium">Apel</td><td class="border border-gray-300 px-3 py-1.5">60</td><td class="border border-gray-300 px-3 py-1.5">45</td></tr>
+                                <tr class="bg-gray-50"><td class="border border-gray-300 px-3 py-1.5 text-left font-medium">Pisang</td><td class="border border-gray-300 px-3 py-1.5">50</td><td class="border border-gray-300 px-3 py-1.5">30</td></tr>
+                                <tr><td class="border border-gray-300 px-3 py-1.5 text-left font-medium">Jeruk</td><td class="border border-gray-300 px-3 py-1.5">80</td><td class="border border-gray-300 px-3 py-1.5">50</td></tr>
+                                <tr class="bg-gray-50"><td class="border border-gray-300 px-3 py-1.5 text-left font-medium">Mangga</td><td class="border border-gray-300 px-3 py-1.5">40</td><td class="border border-gray-300 px-3 py-1.5">25</td></tr>
+                                <tr><td class="border border-gray-300 px-3 py-1.5 text-left font-medium">Semangka</td><td class="border border-gray-300 px-3 py-1.5">70</td><td class="border border-gray-300 px-3 py-1.5">35</td></tr>
+                            </tbody>
+                        </table>
+                    </div>`,
+                    question: `Berdasarkan data tersebut, buah apa yang memiliki sisa stok paling banyak?`,
+                    options: [`Pisang`, `Jeruk`, `Mangga`, `Semangka`]
+                },
+                // 12
+                {
+                    type: "pg",
+                    stimulus: `<p class="leading-relaxed">Seorang pengusaha mebel akan mengirim paket ke toko langganannya. Di gudang pengusaha mebel tersebut tersedia <strong>96 lemari</strong>, <strong>120 meja</strong>, dan <strong>180 kursi</strong>. Setiap paket berisi lemari, meja, dan kursi yang sama baik jenis maupun banyaknya.</p>`,
+                    question: `Paket paling banyak yang dapat dikirim oleh pengusaha mebel tersebut adalah ....`,
+                    options: [`10 paket`, `12 paket`, `14 paket`, `16 paket`]
+                },
+                // 13 (SVG Tanah Persegi Panjang + Taman Segitiga)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Paman memiliki sebidang tanah berbentuk persegi panjang seperti pada gambar berikut.</p>
+                    <div class="flex justify-center my-3">
+                        <svg viewBox="0 0 360 210" class="w-full max-w-[360px] h-auto">
+                            <rect x="20" y="15" width="280" height="160" fill="#86efac" stroke="#1f2937" stroke-width="3"/>
+                            <!-- Taman Segitiga di tengah -->
+                            <polygon points="160,42 105,140 215,140" fill="#38bdf8" stroke="#1f2937" stroke-width="2.5"/>
+                            <!-- Garis tinggi segitiga -->
+                            <line x1="160" y1="42" x2="160" y2="140" stroke="#1f2937" stroke-width="2"/>
+                            <text x="166" y="102" font-size="13" font-weight="bold" fill="#0f172a">6 m</text>
+                            <text x="160" y="158" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">8 m</text>
+                            <!-- Dimensi persegi panjang -->
+                            <text x="310" y="100" font-size="14" font-weight="bold" fill="#111827">20 m</text>
+                            <text x="160" y="198" text-anchor="middle" font-size="14" font-weight="bold" fill="#111827">32 m</text>
+                        </svg>
+                    </div>
+                    <p>Tepat di tengah-tengah tanah tersebut akan dibuat taman berbentuk segitiga berukuran alas 8 meter dan tinggi 6 meter.</p>`,
+                    question: `Berapa luas tanah di luar taman tersebut?`,
+                    options: [`664 m<sup>2</sup>`, `640 m<sup>2</sup>`, `616 m<sup>2</sup>`, `592 m<sup>2</sup>`]
+                },
+                // 14
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-2">Sebuah bangun datar memiliki sifat-sifat berikut:</p>
+                    <ol class="list-[lower-roman] list-inside space-y-1.5 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <li>Keempat sisinya sama panjang</li>
+                        <li>Memiliki dua pasang sisi sejajar</li>
+                        <li>Diagonal-diagonalnya saling berpotongan tegak lurus</li>
+                        <li>Sudut-sudut yang berhadapan sama besar</li>
+                    </ol>`,
+                    question: `Berdasarkan sifat-sifat di atas, apakah nama bangun datar tersebut?`,
+                    options: [`Layang-layang`, `Belah ketupat`, `Persegi Panjang`, `Persegi`]
+                },
+                // 15 (SVG Balok Kardus 60x30x42 cm)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Sebuah kardus berbentuk seperti gambar berikut.</p>
+                    <div class="flex justify-center my-3">
+                        <svg viewBox="0 0 360 190" class="w-full max-w-[360px] h-auto">
+                            <!-- Sisi atas -->
+                            <polygon points="20,50 80,15 310,15 250,50" fill="#fb923c" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+                            <!-- Sisi depan -->
+                            <rect x="20" y="50" width="230" height="105" fill="#ea580c" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+                            <!-- Sisi samping kanan -->
+                            <polygon points="250,50 310,15 310,120 250,155" fill="#c2410c" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+                            <!-- Label ukuran -->
+                            <text x="135" y="178" text-anchor="middle" font-size="14" font-weight="bold" fill="#111827">60 cm</text>
+                            <text x="292" y="150" font-size="14" font-weight="bold" fill="#111827">30 cm</text>
+                            <text x="318" y="72" font-size="14" font-weight="bold" fill="#111827">42 cm</text>
+                        </svg>
+                    </div>
+                    <p>Bu Ani memasukkan kardus-kardus kecil berukuran panjang 12 cm dan lebar 10 cm ke dalam kardus pada gambar hingga terisi penuh. Jika tinggi kardus kecil 6 cm...</p>`,
+                    question: `Banyak kardus kecil yang dapat dimuat ada .... buah.`,
+                    options: [`104`, `105`, `106`, `107`]
+                },
+                // 16
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">SD Harapan Bangsa sedang mengadakan seleksi untuk memilih pelari utama dalam lomba estafet 400 meter. Pelatih mencatat waktu tempuh empat calon pelari terbaik dalam satu putaran latihan. Namun, karena stopwatch yang digunakan berbeda-beda, hasil catatannya memiliki format yang tidak seragam:</p>
+                    <table class="w-full text-sm border-collapse border border-gray-300">
+                        <thead>
+                            <tr class="bg-pusmendik-light text-pusmendik-dark">
+                                <th class="border border-gray-300 px-3 py-2 text-left">Nama Pelari</th>
+                                <th class="border border-gray-300 px-3 py-2 text-center">Waktu Tempuh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="border border-gray-300 px-3 py-2 font-medium">Andi</td><td class="border border-gray-300 px-3 py-2 text-center">0,45 menit</td></tr>
+                            <tr class="bg-gray-50"><td class="border border-gray-300 px-3 py-2 font-medium">Budi</td><td class="border border-gray-300 px-3 py-2 text-center">${frac(1, 2)} menit</td></tr>
+                            <tr><td class="border border-gray-300 px-3 py-2 font-medium">Candra</td><td class="border border-gray-300 px-3 py-2 text-center">${frac(2, 5)} menit</td></tr>
+                            <tr class="bg-gray-50"><td class="border border-gray-300 px-3 py-2 font-medium">Doni</td><td class="border border-gray-300 px-3 py-2 text-center">20 detik</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="mt-3">Pelatih harus menentukan urutan pelari dari yang tercepat hingga yang terlambat untuk menyusun strategi tim yang solid.</p>`,
+                    question: `Urutan pelari dari yang tercepat adalah ....`,
+                    options: [
+                        `Budi, Candra, Andi, Doni`,
+                        `Doni, Candra, Andi, Budi`,
+                        `Andi, Budi, Candra, Doni`,
+                        `Budi, Andi, Candra, Doni`
+                    ]
+                },
+                // 17 (Benar/Salah)
+                {
+                    type: "bs",
+                    stimulus: `<p class="mb-3">Data kelahiran di Puskesmas Kemiri pada tanggal 3 Maret 2026 seperti tabel berikut:</p>
+                    <table class="w-full text-sm border-collapse border border-gray-300">
+                        <thead>
+                            <tr class="bg-pusmendik-light text-pusmendik-dark">
+                                <th class="border border-gray-300 px-3 py-2 text-left">Nama Ibu</th>
+                                <th class="border border-gray-300 px-3 py-2 text-center">Berat Badan Bayi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="border border-gray-300 px-3 py-2 font-medium">Susi</td><td class="border border-gray-300 px-3 py-2 text-center">2,8 kg</td></tr>
+                            <tr class="bg-gray-50"><td class="border border-gray-300 px-3 py-2 font-medium">Hasna</td><td class="border border-gray-300 px-3 py-2 text-center">${mixed(2, 3, 10)} kg</td></tr>
+                            <tr><td class="border border-gray-300 px-3 py-2 font-medium">Lisa</td><td class="border border-gray-300 px-3 py-2 text-center">${frac(13, 4)} kg</td></tr>
+                        </tbody>
+                    </table>`,
+                    question: `Berdasarkan data tersebut, tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut!`,
+                    statements: [
+                        `Bayi Ibu Lisa paling ringan dibandingkan bayi lainnya.`,
+                        `Bayi Ibu Hasna paling ringan dibandingkan bayi lainnya.`,
+                        `Urutan bayi dari berat badan paling ringan adalah bayi milik Ibu Hasna, Ibu Susi, dan Ibu Lisa.`
+                    ]
+                },
+                // 18 (SVG Pola Segitiga)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Perhatikan pola segitiga berikut!</p>
+                    <div class="flex justify-center my-3">
+                        <svg viewBox="0 0 240 210" class="w-56 h-auto">
+                            <!-- 16 segitiga kecil sama sisi (4 baris: 1, 3, 5, 7) -->
+                            <!-- Baris 1 (1) -->
+                            <polygon points="120,10 95,55 145,55" fill="#93c5fd" stroke="#1e293b" stroke-width="2"/>
+                            <!-- Baris 2 (3) -->
+                            <polygon points="95,55 70,100 120,100" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="95,55 145,55 120,100" fill="#93c5fd" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="145,55 120,100 170,100" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                            <!-- Baris 3 (5) -->
+                            <polygon points="70,100 45,145 95,145" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="70,100 120,100 95,145" fill="#93c5fd" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="120,100 95,145 145,145" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="120,100 170,100 145,145" fill="#93c5fd" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="170,100 145,145 195,145" fill="#93c5fd" stroke="#1e293b" stroke-width="2"/>
+                            <!-- Baris 4 (7) -->
+                            <polygon points="45,145 20,190 70,190" fill="#93c5fd" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="45,145 95,145 70,190" fill="#93c5fd" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="95,145 70,190 120,190" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="95,145 145,145 120,190" fill="#93c5fd" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="145,145 120,190 170,190" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="145,145 195,145 170,190" fill="#93c5fd" stroke="#1e293b" stroke-width="2"/>
+                            <polygon points="195,145 170,190 220,190" fill="#93c5fd" stroke="#1e293b" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <p class="leading-relaxed">Segitiga biru merupakan bagian dari keseluruhan segitiga. Dudung menggambar pola segitiga biru dengan ukuran yang sama dengan segitiga lainnya kemudian Dudung menentukan nilai pecahan dari segitiga tersebut.</p>`,
+                    question: `Nilai pecahan dari segitiga biru adalah ....`,
+                    options: [frac(10, 16), frac(6, 16), frac(10, 6), frac(6, 10)]
+                },
+                // 19 (SVG Figura Persegi Panjang 30x12 cm)
+                {
+                    type: "bs",
+                    stimulus: `<p class="mb-3">Perhatikan gambar berikut!</p>
+                    <div class="flex justify-center my-3">
+                        <svg viewBox="0 0 340 160" class="w-full max-w-[340px] h-auto">
+                            <rect x="20" y="20" width="250" height="100" fill="#e0f2fe" stroke="#0f5da8" stroke-width="6"/>
+                            <rect x="34" y="34" width="222" height="72" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+                            <text x="145" y="75" text-anchor="middle" font-size="13" fill="#64748b">Figura Foto</text>
+                            <text x="280" y="75" font-size="14" font-weight="bold" fill="#111827">12 cm</text>
+                            <text x="145" y="142" text-anchor="middle" font-size="14" font-weight="bold" fill="#111827">30 cm</text>
+                        </svg>
+                    </div>
+                    <p>Tania akan membuat figura berbentuk persegi panjang dengan ukuran seperti pada gambar. Tania juga akan menghias pinggir figura dengan manik-manik berjarak 2 cm.</p>`,
+                    question: `Tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut tentang figura Tania!`,
+                    statements: [
+                        `Figura tersebut memiliki luas 180 cm²`,
+                        `Banyak manik-manik yang akan dipasang adalah 42 buah`,
+                        `Keliling figura tersebut adalah 84 cm`
+                    ]
+                },
+                // 20
+                {
+                    type: "pg",
+                    stimulus: `<p class="leading-relaxed">Alarm A berbunyi setiap <strong>10 menit</strong>, alarm B setiap <strong>20 menit</strong>, dan alarm C setiap <strong>25 menit</strong>. Ketiga alarm berbunyi bersamaan pada pukul <strong>08.15</strong>.</p>`,
+                    question: `Analisislah pola bunyi alarm untuk menentukan pada pukul berapa ketiga alarm akan berbunyi bersamaan lagi?`,
+                    options: [`09.55`, `09.05`, `08.40`, `08.20`]
+                },
+                // 21
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-2">Di sebuah taman bermain, terdapat syarat tinggi badan minimal <strong>120 cm</strong> untuk menaiki roller coaster. Berikut adalah data tinggi badan 3 anak:</p>
+                    <ul class="list-disc list-inside bg-gray-50 p-3.5 rounded-lg border border-gray-200 mb-3 space-y-1">
+                        <li>Edo: <strong>1,25 m</strong></li>
+                        <li>Fani: <strong>11,8 dm</strong></li>
+                        <li>Gita: <strong>1.150 mm</strong></li>
+                    </ul>
+                    <p class="mb-1.5 font-semibold">Perhatikan pernyataan berikut!</p>
+                    <ol class="list-decimal list-inside space-y-1 text-sm">
+                        <li>Hanya Edo yang diperbolehkan naik wahana tersebut.</li>
+                        <li>Fani kurang 2 cm lagi untuk bisa naik wahana.</li>
+                        <li>Gita adalah anak yang paling tinggi di antara ketiganya.</li>
+                        <li>Edo adalah anak yang paling tinggi di antara ketiganya.</li>
+                    </ol>`,
+                    question: `Pernyataan yang sesuai ditunjukkan oleh nomor ....`,
+                    options: [`1, 2, 4`, `2, 3, 4`, `1, 2, 3`, `1, 3, 4`]
+                },
+                // 22
+                {
+                    type: "pg",
+                    stimulus: `<p class="leading-relaxed">Syaiful akan berkunjung ke rumah saudaranya. Ia naik bus sejauh <strong>17,5 km</strong>, kemudian naik angkutan kota sejauh <strong>8.000 m</strong>. Setelah itu, ia berjalan kaki sejauh <strong>1.200 dam</strong>.</p>`,
+                    question: `Jarak rumah Syaiful ke rumah nenek adalah ....`,
+                    options: [`9.870 m`, `26.700 m`, `37.500 m`, `195.000 m`]
+                },
+                // 23 (Benar/Salah)
+                {
+                    type: "bs",
+                    stimulus: `<p class="leading-relaxed">Bu Lestari seorang penjual jus buah. Suatu hari, Bu Lestari memproduksi jus buah sebanyak <strong>11 wadah</strong> yang masing-masing berisi <strong>25 liter</strong> jus buah. Seluruh hasil produksi tersebut akan dituangkan ke dalam <strong>30 botol besar</strong> dengan isi sama banyak dan ke dalam <strong>24 botol kecil</strong> dengan isi setiap botolnya adalah seperempat botol besar.</p>`,
+                    question: `Tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut tentang produksi jus buah Bu Lestari!`,
+                    statements: [
+                        `Pada hari itu, Bu Lestari memproduksi 275 liter jus buah.`,
+                        `Setiap botol besar diisi jus buah sebanyak 7 liter.`,
+                        `Total jus buah yang dikemas dalam botol kecil adalah ${mixed(45, 5, 6)} liter.`
+                    ]
+                },
+                // 24 (SVG Galon Air)
+                {
+                    type: "bs",
+                    stimulus: `<p class="mb-3">Perhatikan gambar berikut!</p>
+                    <div class="flex flex-wrap items-center justify-center gap-6 my-3">
+                        <div class="text-center">
+                            <svg viewBox="0 0 110 130" class="w-24 h-auto mx-auto">
+                                <rect x="42" y="8" width="26" height="14" rx="3" fill="#0284c7"/>
+                                <path d="M25,40 Q25,22 55,22 Q85,22 85,40 L85,112 Q85,122 72,122 L38,122 Q25,122 25,112 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/>
+                                <rect x="27" y="45" width="56" height="75" rx="8" fill="#38bdf8" opacity="0.7"/>
+                                <text x="55" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#0c4a6e">5 liter</text>
+                            </svg>
+                            <span class="text-xs font-bold text-gray-600">Galon Awal</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-right-long text-2xl text-pusmendik-primary"></i>
+                        <div class="text-center">
+                            <svg viewBox="0 0 160 90" class="w-36 h-auto mx-auto">
+                                ${[0,25,50,75,100,125].map(x => `
+                                    <rect x="${x+10}" y="12" width="10" height="8" rx="2" fill="#0284c7"/>
+                                    <rect x="${x+5}" y="20" width="20" height="58" rx="5" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+                                    <rect x="${x+7}" y="38" width="16" height="38" rx="3" fill="#38bdf8"/>
+                                `).join('')}
+                            </svg>
+                            <span class="text-xs font-bold text-gray-600">Dipindahkan: 2 liter 400 ml</span>
+                        </div>
+                    </div>
+                    <p class="leading-relaxed">Bianca memiliki sebuah galon berisi <strong>5 liter</strong> air. Sebanyak <strong>2 liter 400 ml</strong> air akan dipindahkan ke <strong>6 botol kecil</strong>.</p>`,
+                    question: `Tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut!`,
+                    statements: [
+                        `Setiap botol kecil akan berisi 400 ml air.`,
+                        `Sisa air dalam galon setelah dipindahkan adalah 2 liter 600 ml.`,
+                        `Sisa air dalam galon tidak lebih dari setengah volume sebelum dipindahkan.`
+                    ]
+                },
+                // 25 (Infografis Vitamin C)
+                {
+                    type: "pgk",
+                    stimulus: `<p class="mb-3">Perhatikan data berikut!</p>
+                    <div class="rounded-2xl border-2 border-emerald-200 bg-gradient-to-b from-amber-50 to-emerald-50 p-4 shadow-sm max-w-sm mx-auto">
+                        <div class="text-center mb-3">
+                            <h4 class="font-extrabold text-pusmendik-dark text-base">Kandungan Vitamin C pada Buah</h4>
+                            <span class="inline-block bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full mt-1">INFO VITAMIN C (per 100 gram)</span>
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center justify-between bg-pink-50 border border-pink-200 rounded-xl px-3.5 py-2">
+                                <span class="font-bold text-gray-800">🍈 Jambu Biji</span>
+                                <span class="font-extrabold text-pink-800">228 mg</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-orange-50 border border-orange-200 rounded-xl px-3.5 py-2">
+                                <span class="font-bold text-gray-800">🍊 Jeruk</span>
+                                <span class="font-extrabold text-orange-800">53 mg</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-cyan-50 border border-cyan-200 rounded-xl px-3.5 py-2">
+                                <span class="font-bold text-gray-800">🥭 Pepaya</span>
+                                <span class="font-extrabold text-cyan-800">61 mg</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2">
+                                <span class="font-bold text-gray-800">🍓 Stroberi</span>
+                                <span class="font-extrabold text-rose-800">58 mg</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-emerald-800 text-center mt-3 font-medium">💡 Vitamin C membantu menjaga daya tahan tubuh agar tidak mudah sakit.</p>
+                    </div>`,
+                    question: `Manakah pernyataan yang sesuai dengan data Kandungan Vitamin C berdasarkan informasi tersebut? <em>(Jawaban benar lebih dari satu)</em>`,
+                    options: [
+                        `Kandungan Vitamin C pada jambu biji lebih dari tiga kali kandungan pada jeruk.`,
+                        `Total kandungan Vitamin C jeruk dan pepaya lebih besar daripada kandungan Vitamin C jambu biji.`,
+                        `Selisih kandungan 100 gram Vitamin C antara pepaya dan stroberi adalah 3 mg.`
+                    ]
+                },
+                // 26
+                {
+                    type: "pg",
+                    stimulus: `<p class="leading-relaxed">Nilai rata-rata Matematika dari <strong>18 siswa</strong> adalah <strong>76</strong>. Nilai tersebut belum termasuk nilai Adi dan Nia. Setelah nilai Adi dimasukkan, nilai rata-rata menjadi <strong>77</strong>. Nilai Adi <strong>5 lebihnya</strong> dari nilai Nia.</p>`,
+                    question: `Nilai rata-rata setelah nilai Adi dan Nia dimasukkan adalah ....`,
+                    options: [`77,65`, `77,4`, `73,15`, `68,4`]
+                },
+                // 27
+                {
+                    type: "pg",
+                    stimulus: `<p class="leading-relaxed">Ayah mengendarai motor ke kantor dengan kecepatan <strong>45 km/jam</strong> dan sampai dalam waktu <strong>20 menit</strong>. Esok hari Ayah ingin sampai dalam waktu <strong>15 menit</strong> karena ada rapat.</p>`,
+                    question: `Berapa kecepatan yang harus digunakan Ayah?`,
+                    options: [`50 km/jam`, `55 km/jam`, `60 km/jam`, `70 km/jam`]
+                },
+                // 28 (SVG Susunan Kubus Satuan - Isometric)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Perhatikan gambar susunan kubus satuan berikut!</p>
+                    <div class="flex justify-center my-2">
+                        <svg id="svg-kubus-28" viewBox="0 0 340 260" class="w-full max-w-[320px] h-auto bg-white border border-gray-200 rounded-xl p-2"></svg>
+                    </div>`,
+                    question: `Banyak kubus yang menyusun bangun di atas adalah ....`,
+                    options: [`32`, `33`, `34`, `35`]
+                },
+                // 29
+                {
+                    type: "pg",
+                    stimulus: `<p class="leading-relaxed">Sebuah mobil menempuh jarak <strong>148 km</strong> dengan menghabiskan <strong>19 liter</strong> bensin.</p>`,
+                    question: `Taksiran terbaik untuk konsumsi bensin mobil tersebut (km per liter) adalah ....`,
+                    options: [`7 km/liter`, `8 km/liter`, `10 km/liter`, `15 km/liter`]
+                },
+                // 30
+                {
+                    type: "pg",
+                    stimulus: `<p class="leading-relaxed">Bagian dalam sebuah bak mandi berbentuk balok dengan panjang <strong>90 cm</strong>, lebar <strong>60 cm</strong>, dan tinggi <strong>70 cm</strong>. Bak tersebut telah terisi air ${frac(2, 3)} bagian.</p>`,
+                    question: `Untuk memenuhi bak tersebut diperlukan air ....`,
+                    options: [`378 liter`, `252 liter`, `242 liter`, `126 liter`]
+                }
+            ],
+            "Bahasa Indonesia": [
+                // 1. PG - Banjir Bandang
+                {
+                    type: "pg",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2">Banjir Bandang</h4>
+                        <p class="mb-3 text-justify">Banjir bandang adalah salah satu jenis bencana hidrometeorologi yang terjadi secara tiba-tiba ketika debit air meningkat drastis dan aliran melewati kapasitas sungai atau saluran air. IRDR (International Research on Disaster Risk) menjelaskan bahwa banjir bandang biasanya muncul akibat akumulasi hujan ekstrem dalam waktu singkat, sehingga air langsung mengalir menuju sungai tanpa sempat diserap tanah. Aliran yang sangat deras ini sering membawa material besar seperti batu, kayu, dan lumpur sehingga kerusakannya jauh lebih parah dibanding banjir biasa. Di Indonesia, media dan lembaga kebencanaan menjelaskan bahwa banjir bandang dapat dipicu oleh kombinasi faktor alam seperti curah hujan tinggi, longsor di daerah hulu, kontur lereng yang terjal, serta faktor manusia seperti penebangan liar, pembangunan di bantaran sungai, dan buruknya pengelolaan tata ruang.</p>
+                        <p class="mb-3 text-justify">Dampak dari banjir bandang sangat luas, mencakup kerusakan infrastruktur, rumah penduduk, lahan pertanian, hingga merenggut korban jiwa. Arus besar yang datang mendadak menyulitkan proses evakuasi sehingga masyarakat memiliki risiko tinggi terhadap luka-luka dan kehilangan harta benda. Selain itu, banjir bandang juga menyebabkan gangguan sanitasi yang dapat memicu penyakit seperti diare atau infeksi kulit. Kerusakan lingkungan seperti erosi tanah dan hilangnya tutupan vegetasi turut memperburuk kondisi ekosistem di sekitar wilayah terdampak. Dari sisi sosial, bencana ini sering meninggalkan trauma psikologis bagi para korban, terutama mereka yang kehilangan keluarga atau tempat tinggal.</p>
+                        <p class="mb-2 text-justify">Upaya mitigasi banjir bandang perlu dilakukan secara terpadu antara pemerintah dan masyarakat. Beberapa langkah penting meliputi pengelolaan daerah aliran sungai (DAS) secara berkelanjutan, reboisasi area hulu untuk meningkatkan penyerapan air, dan memastikan sungai tetap bersih dari sampah serta sedimentasi. Pembangunan juga harus memperhatikan zona rawan dan tidak dilakukan di daerah bantaran sungai. Selain itu, sistem peringatan dini serta edukasi terkait rute evakuasi wajib disosialisasikan kepada masyarakat agar warga dapat mengantisipasi datangnya potensi banjir bandang, terutama pada musim hujan.</p>
+                        <p class="text-[11px] text-gray-500 italic">Sumber: https://rri.co.id/papua/iptek/2004002/banjir-bandang-karakteristik-penyebab-dampak-dan-upaya-mitigasi</p>`,
+                    question: `Apakah objek yang diamati dalam teks tersebut?`,
+                    options: [`banjir bandang`, `tanah longsor`, `hujan ekstrem`, `penebangan liar`]
+                },
+                // 2. PG - Pengaruh Media Sosial Bagi Remaja
+                {
+                    type: "pg",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2">Pengaruh Media Sosial Bagi Remaja</h4>
+                        <p class="mb-3 text-justify">Media sosial memiliki banyak pengaruh positif dalam kehidupan remaja. Media sosial dapat membantu remaja mengembangkan keterampilan dalam komunikasi, mencari relasi, mengejar bidang minat, dan berbagi pemikiran maupun ide. Namun, di sisi lain terdapat juga pengaruh negatif dari penggunaan media sosial bagi remaja, seperti munculnya kecanduan, gangguan tidur, paparan konten negatif, hingga risiko penyakit mental. National Institute of Mental Health melaporkan bahwa penggunaan media sosial dapat meningkatkan risiko gangguan mental pada remaja usia 18-25 tahun.</p>
+                        <p class="mb-3 text-justify">Media sosial memiliki pengaruh yang besar terhadap kesehatan mental remaja, terutama melalui interaksi dengan teman sebaya. Meskipun dapat mempererat hubungan, media sosial juga membawa risiko seperti <em>cyberbullying</em>, perbandingan citra tubuh, dan tekanan sosial yang dapat menurunkan <em>self-esteem</em>. Remaja sering merasa stres dengan penampilan mereka, khawatir mengenai respons terhadap unggahan, atau bahkan merasa tidak percaya diri jika tidak ada yang mengomentari foto mereka. Selain itu, melihat konten negatif, seperti yang mendorong perilaku berbahaya atau gangguan makan, dapat memperburuk kondisi mental mereka. Penggunaan media sosial yang impulsif, atau <em>stress posting</em>, juga sering berujung pada penyesalan dan meningkatnya risiko kecemasan atau depresi. Kecanduan gadget juga menjadi masalah utama yang sering dipicu oleh penggunaan media sosial yang berlebihan.</p>
+                        <p class="mb-2 text-justify">Untuk mencegah pengaruh negatif media sosial terhadap kesehatan mental, baik orang tua maupun remaja memiliki peran penting. Orang tua sebaiknya membimbing dan mengawasi penggunaan media sosial anak dengan bijak, tanpa harus melarang sepenuhnya. Mereka perlu membatasi, mengatur privasi, memantau akun anak, serta berdiskusi terbuka mengenai pengalaman di media sosial. Orang tua juga dapat memberi contoh penggunaan yang sehat dan mendorong interaksi langsung dengan teman. Sementara itu, bagi remaja, penting untuk menggunakan media sosial dengan hati-hati, mengaktifkan pengaturan privasi, dan tidak membagikan informasi pribadi sembarangan.</p>
+                        <p class="text-[11px] text-gray-500 italic">Sumber: https://fpsi.untar.ac.id/2025/03/25/pengaruh-penggunaan-media-sosial-terhadap-kesehatan-mental-remaja/</p>`,
+                    question: `Berdasarkan teks tersebut, dampak positif media sosial yang tepat terdapat pada kalimat ....`,
+                    options: [
+                        `Kecanduan gadget juga menjadi masalah utama yang sering dipicu oleh penggunaan media sosial yang berlebihan.`,
+                        `National Institute of Mental Health melaporkan bahwa penggunaan media sosial dapat meningkatkan risiko gangguan mental pada remaja usia 18-25 tahun.`,
+                        `Media sosial memiliki pengaruh yang besar terhadap kesehatan mental remaja, terutama melalui interaksi dengan teman sebaya.`,
+                        `Media sosial dapat membantu remaja mengembangkan keterampilan dalam komunikasi, mencari relasi, mengejar bidang minat, dan berbagi pemikiran maupun ide.`
+                    ]
+                },
+                // 3. PG - Bahaya Merokok (Urutan Kerangka)
+                {
+                    type: "pg",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2">BAHAYA MEROKOK</h4>
+                        <p class="mb-3 text-justify">Pernahkah kamu memperhatikan orang yang sedang mengisap rokok? Tentu sering sekali bukan? Bagi sebagian orang, merokok menjadi kebiasaan yang tidak bisa ditinggalkan. Ditinjau dari sisi kesehatan, apakah kebiasaan merokok merupakan kebiasaan yang baik atau justru sebaliknya?</p>
+                        <p class="mb-3 text-justify">Menurut kesehatan, kebiasaan merokok sangat berbahaya bagi tubuh karena rokok mengandung bermacam-macam zat racun. Menurut hasil penelitian, diperkirakan dalam sebatang rokok terdapat lebih kurang 4.000 jenis bahan kimia. Sebanyak 200 jenis diantaranya dinyatakan sebagai racun yang berbahaya bagi kesehatan.</p>
+                        <p class="mb-3 text-justify">Racun yang utama yaitu tar, nikotin, dan karbon monoksida. Tar adalah zat kimia yang bersifat lengket dan menempel pada paru-paru. Nikotin adalah zat kimia dalam tembakau yang mempengaruhi saraf. Ketika menghirup rokok, dalam hitungan 10 detik, nikotin telah sampai di saraf otak. Nikotin merangsang saraf otak sehingga perokok merasakan nikmat, seakan-akan lebih tenang, dapat berpikir cemerlang, lebih segar, dan mampu menekan rasa lapar. Nikotin juga merangsang otak untuk memproduksi serotonin lebih banyak. Meningkatnya serotonin menimbulkan rangsangan rasa senang sekaligus keinginan mencari rokok lagi. Hal inilah yang menyebabkan perokok sangat sulit untuk berhenti merokok (kecanduan). Adapun karbon monoksida merupakan sejenis gas yang tidak memiliki bau. Unsur ini dihasilkan dari pembakaran yang tidak sempurna dari unsur zat arang atau karbon. Zat ini sangat beracun. Jika zat ini terbawa dalam aliran darah akan mengurangi oksigen dalam darah.</p>
+                        <p class="mb-2 text-justify">Merokok merupakan hak tiap-tiap orang. Namun, merokok merugikan kesehatan tidak hanya bagi perokok sendiri tetapi juga bagi orang lain di sekitarnya (perokok pasif). Perokok pasif mempunyai risiko kesehatan yang sama seperti risiko perokok aktif.</p>
+                        <p class="text-[11px] text-gray-500 italic mb-3">Sumber: Dikutip dari buku Pola Hidup Sehat dalam Keluarga yang ditulis oleh Iswanto</p>
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm space-y-1">
+                            <p class="font-bold text-gray-700 mb-1">Kerangka dari teks tersebut:</p>
+                            <p>(1) Mempertanyakan apakah kebiasaan merokok merupakan kebiasaan yang baik atau justru sebaliknya.</p>
+                            <p>(2) Tar, nikotin, dan karbon monoksida adalah racun utama dalam rokok.</p>
+                            <p>(3) Merokok dapat merugikan kesehatan baik untuk perokok aktif maupun perokok pasif.</p>
+                            <p>(4) Kebiasaan merokok sangat berbahaya bagi tubuh karena di dalam rokok terdapat bermacam-macam zat beracun.</p>
+                        </div>`,
+                    question: `Berdasarkan teks tersebut, urutan kerangka yang sesuai adalah ....`,
+                    options: [`(1), (2), (3), (4)`, `(1), (3), (2), (4)`, `(1), (4), (2), (3)`, `(1), (4), (3), (2)`]
+                },
+                // 4. PG - Puisi Waktu (Objek)
+                {
+                    type: "pg",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2 text-center">Waktu</h4>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center italic leading-relaxed space-y-3 font-medium text-gray-800">
+                            <p>Waktu seperti burung tanpa hinggapan<br>Melewati hari-hari rubuh tanpa ratapan<br>Sayap-sayap mukjizat terkebar dengan cekatan.</p>
+                            <p>Waktu seperti butir-butir air<br>Dengan nyanyi dan tangis angin silir<br>Berpejam mata dan pelesir tanpa akhir.</p>
+                            <p>Dan waktu juga seperti pawang tua<br>Menunjuk arah cinta dan arah keranda</p>
+                        </div>
+                        <p class="text-[11px] text-gray-500 italic text-center mt-2">Sumber: Kumpulan Puisi Stanza dan Blues karya W.S. Rendra</p>`,
+                    question: `Objek yang dibahas dalam puisi "Waktu" karya W.S. Rendra adalah ....`,
+                    options: [
+                        `waktu yang terus bergerak`,
+                        `akhir dari perjalanan seseorang`,
+                        `kehidupan setelah mati di surga`,
+                        `waktu mengantarkan ke tujuan yang pasti`
+                    ]
+                },
+                // 5. PG - Puisi Waktu (Citraan)
+                {
+                    type: "pg",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2 text-center">Waktu</h4>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center italic leading-relaxed space-y-3 font-medium text-gray-800">
+                            <p>Waktu seperti burung tanpa hinggapan<br>Melewati hari-hari rubuh tanpa ratapan<br>Sayap-sayap mukjizat terkebar dengan cekatan.</p>
+                            <p>Waktu seperti butir-butir air<br>Dengan nyanyi dan tangis angin silir<br>Berpejam mata dan pelesir tanpa akhir.</p>
+                            <p>Dan waktu juga seperti pawang tua<br>Menunjuk arah cinta dan arah keranda</p>
+                        </div>
+                        <p class="text-[11px] text-gray-500 italic text-center mt-2">Sumber: Kumpulan Puisi Stanza dan Blues karya W.S. Rendra</p>`,
+                    question: `Citraan yang terdapat pada puisi "Waktu" karya W.S. Rendra adalah ....`,
+                    options: [
+                        `penciuman dan pendengaran`,
+                        `pengecapan dan penciuman`,
+                        `pendengaran dan penglihatan`,
+                        `perabaan dan pendengaran`
+                    ]
+                },
+                // 6. PG - Cerita Fatim (Kerangka Cerita)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3 text-justify">Kesulitan ekonomi yang dialami keluarga Fatim berawal dari Pak Prapto, ayah Fatim yang gagal dalam pemilihan Caleg. Semua yang mereka punya sudah habis untuk membayar utang-utang. Pak Prapto dan keluarga harus kembali ke kampung halaman, hidup dengan sangat sederhana. Kini kehidupan mereka sangat jauh berbeda dengan kehidupan mereka dahulu. Pak Prapto harus menjadi buruh tani dan bekerja di sawah milik orang lain. Hal itu juga yang membuat Fatim dan Leha sekolah dengan keadaan yang kekurangan. Namun, kondisi ekonomi yang sulit tidak membuat Fatim menjadi kecil hati.</p>
+                        <p class="mb-3 text-justify">Siang ini Fatim bahagia tiada terkira ketika terpilih untuk mewakili sekolah mengikuti lomba membaca puisi di Kabupaten. Namun Fatim dilanda kebimbangan, bagaimana harus mengikuti lomba dengan sepatu yang sudah butut.</p>
+                        <p class="mb-3 text-justify">"Fatim malu Bu, jika harus tampil lomba dengan sepatu butut ini," kata Fatim lirih menundukkan kepalanya.</p>
+                        <p class="mb-3 text-justify">"Tenangkan dirimu Fatim, kamu harus tunjukkan kemampuan terbaikmu, ini bukan kontes Cinderela," ucap Bu Tari sambil memegang tangan Fatim erat.</p>
+                        <p class="mb-3 text-justify">Kata-kata Bu Tari seketika membuat kepercayaan diri Fatim bangkit. Semangatnya menggebu-gebu untuk menampilkan yang terbaik dan memenangkan perlombaan. Fatim tidak lagi menghiraukan sepatu bututnya yang nyaris robek.</p>
+                        <p class="mb-2 text-justify">Mereka duduk teratur di sebuah ruangan. Tampak panggung di depan untuk tampil para peserta dalam membaca puisi. Satu per satu peserta mulai tampil di depan dewan juri. Bu Tari berusaha menahan air matanya supaya tidak jatuh. Dadanya serasa tertindih batu, melihat anak didiknya harus tampil dengan sepatu butut yang sudah tidak layak dipakai. Rasa bangga dan haru bercampur menjadi satu, Fatim begitu memukau.</p>
+                        <p class="text-[11px] text-gray-500 italic">Sumber: Dikutip dari buku Menulis Cerita Anak dengan Cerpen Gram karya Rahimah dan Peng Kheng Sun</p>`,
+                    question: `Kerangka cerita yang sesuai berdasarkan cerita tersebut adalah ....`,
+                    options: [
+                        `1) Kondisi ekonomi keluarga Fatim sulit. &rarr; 2) Fatim terpilih lomba puisi namun bimbang karena sepatu butut. &rarr; 3) Bu Tari menahan air mata saat lomba. &rarr; 4) Bu Tari memotivasi Fatim.`,
+                        `1) Fatim terpilih lomba puisi namun bimbang karena sepatu butut. &rarr; 2) Bu Tari memotivasi Fatim. &rarr; 3) Bu Tari menahan air mata saat lomba. &rarr; 4) Kondisi ekonomi keluarga Fatim sulit.`,
+                        `1) Fatim terpilih lomba puisi namun bimbang karena sepatu butut. &rarr; 2) Bu Tari memotivasi Fatim. &rarr; 3) Kondisi ekonomi keluarga Fatim sulit. &rarr; 4) Bu Tari menahan air mata saat lomba.`,
+                        `1) Kondisi ekonomi keluarga Fatim sulit. &rarr; 2) Fatim terpilih lomba puisi namun bimbang karena sepatu butut. &rarr; 3) Bu Tari memotivasi Fatim. &rarr; 4) Bu Tari menahan air mata saat lomba.`
+                    ]
+                },
+                // 7. PG - Cerita Fatim (Pemicu Konflik Batin)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3 text-justify">Kesulitan ekonomi yang dialami keluarga Fatim berawal dari Pak Prapto, ayah Fatim yang gagal dalam pemilihan Caleg. Semua yang mereka punya sudah habis untuk membayar utang-utang. Pak Prapto dan keluarga harus kembali ke kampung halaman, hidup dengan sangat sederhana. Namun, kondisi ekonomi yang sulit tidak membuat Fatim menjadi kecil hati.</p>
+                        <p class="mb-3 text-justify">Siang ini Fatim bahagia tiada terkira ketika terpilih untuk mewakili sekolah mengikuti lomba membaca puisi di Kabupaten. Namun Fatim dilanda kebimbangan, bagaimana harus mengikuti lomba dengan sepatu yang sudah butut.</p>
+                        <p class="mb-2 text-justify">"Fatim malu Bu, jika harus tampil lomba dengan sepatu butut ini," kata Fatim lirih menundukkan kepalanya. "Tenangkan dirimu Fatim, kamu harus tunjukkan kemampuan terbaikmu, ini bukan kontes Cinderela," ucap Bu Tari sambil memegang tangan Fatim erat.</p>
+                        <p class="text-[11px] text-gray-500 italic">Sumber: Dikutip dari buku Menulis Cerita Anak dengan Cerpen Gram karya Rahimah dan Peng Kheng Sun</p>`,
+                    question: `Peristiwa paling penting yang menjadi pemicu munculnya konflik batin yang dialami Fatim adalah ....`,
+                    options: [
+                        `Bu Tari menahan air mata, merasakan bangga dan haru melihat penampilan Fatim.`,
+                        `Walaupun keadaan serba kekurangan, Fatim dan Leha tetap bersekolah dengan semangat.`,
+                        `Fatim terpilih untuk mewakili sekolah mengikuti lomba membaca puisi tingkat kabupaten.`,
+                        `Keluarga Fatim kembali ke kampung halaman setelah Pak Prapto gagal menjadi caleg.`
+                    ]
+                },
+                // 8. PG - Dinda (Alasan Keluar)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3 text-justify">Dengan sangat terpaksa, Dinda berjalan keluar rumah. Kata Ibu, makanan ini akan dijadikan hidangan saat sahur. Besok, kan, hari Kamis. Bi Uti dan Pak Dulah biasa menjalankan puasa sunah tiap Senin dan Kamis. Kalau besok jam 3 pagi, pasti kamu belum bangun saat paman dan bibimu itu makan sahur, kata-kata ibu masih terngiang di telinganya.</p>
+                        <p class="mb-3 text-justify">Dinda sudah sampai di barisan pohon mangga yang memisahkan halaman rumahnya dengan halaman rumah Wangi. Daun-daun pohon mangga yang sangat lebat membuat keadaan menjadi gelap. <strong>Bayangan ranting-ranting pohon, terlihat seperti tangan yang ingin mencakar.</strong> Suasana sangat sunyi. Tak ada jangkrik atau hewan malam yang berbunyi. Hanya angin yang tiba-tiba berembus pelan, membuat Dinda menggigil kedinginan.</p>
+                        <p class="mb-3 text-justify">Tanpa disengaja, matanya menangkap "sesuatu" berwarna putih berkelebatan di pohon mangga Wangi. Deg! Jantungnya berdegup kencang. Cepat-cepat, dia berlari menuju rumah Wangi. Tanpa mengetuk pintu, Dinda langsung membukanya. Untunglah, pintu itu tidak dikunci. Dari situ, dia bisa melihat Bi Uti sedang menghangatkan beberapa makanan.</p>
+                        <p class="mb-2 text-justify">"Ini, Bi," jawab Dinda, lantas mengulurkan sepiring gurame bumbu kuning. Bi Uti dengan cepat mengambil piring gurame itu dan segera memanaskannya di dapur.</p>
+                        <p class="text-[11px] text-gray-500 italic">Sumber: Dikutip dari buku Misteri Gadis Mangga karya Bintang Nurul Hidayati</p>`,
+                    question: `Berdasarkan cerita tersebut, hal yang menjadi alasan Dinda keluar adalah ....`,
+                    options: [
+                        `mengantarkan gurame bumbu kuning pesanan Bi Uti`,
+                        `disuruh Ibu untuk menemani Wangi belajar`,
+                        `memasak gurame bumbu kuning di rumah Bi Uti`,
+                        `ingin melihat kelebatan warna putih di barisan pohon mangga`
+                    ]
+                },
+                // 9. PG - Dinda (Latar Tempat & Waktu)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3 text-justify">Dengan sangat terpaksa, Dinda berjalan keluar rumah. Kata Ibu, makanan ini akan dijadikan hidangan saat sahur. Dinda sudah sampai di barisan pohon mangga yang memisahkan halaman rumahnya dengan halaman rumah Wangi. Daun-daun pohon mangga yang sangat lebat membuat keadaan menjadi gelap. Suasana sangat sunyi. Tak ada jangkrik atau hewan malam yang berbunyi.</p>
+                        <p class="mb-2 text-justify">Cepat-cepat, dia berlari menuju rumah Wangi dan menyerahkan sepiring gurame bumbu kuning kepada Bi Uti.</p>
+                        <p class="text-[11px] text-gray-500 italic">Sumber: Dikutip dari buku Misteri Gadis Mangga karya Bintang Nurul Hidayati</p>`,
+                    question: `Latar tempat dan waktu yang terdapat pada cerita tersebut adalah ....`,
+                    options: [
+                        `sore hari, di rumah Dinda`,
+                        `malam hari, di luar rumah`,
+                        `saat sahur, di rumah Bi Uti`,
+                        `pukul 3 pagi, di kebun mangga`
+                    ]
+                },
+                // 10. PG - Dinda (Majas)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3 text-justify">Dinda sudah sampai di barisan pohon mangga yang memisahkan halaman rumahnya dengan halaman rumah Wangi. Daun-daun pohon mangga yang sangat lebat membuat keadaan menjadi gelap. <strong>Bayangan ranting-ranting pohon, terlihat seperti tangan yang ingin mencakar.</strong> Suasana sangat sunyi. Hanya angin yang tiba-tiba berembus pelan, membuat Dinda menggigil kedinginan.</p>
+                        <p class="text-[11px] text-gray-500 italic">Sumber: Dikutip dari buku Misteri Gadis Mangga karya Bintang Nurul Hidayati</p>`,
+                    question: `Kalimat bercetak tebal pada paragraf tersebut mengandung majas ....`,
+                    options: [`metafora`, `hiperbola`, `personifikasi`, `asosiasi`]
+                },
+                // 11. PG - Infografis Air Putih vs Air Mineral (Sulfat)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Perhatikan infografis berikut!</p>
+                        <div class="rounded-2xl border-2 border-sky-200 bg-gradient-to-b from-sky-50 to-white p-4 shadow-sm max-w-md mx-auto">
+                            <h4 class="text-center font-extrabold text-sky-900 text-lg mb-3"><span class="text-orange-500">BEDA</span> Air Putih dan Air Mineral</h4>
+                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-1.5">
+                                    <div class="font-extrabold text-blue-900 text-center border-b border-blue-200 pb-1">💧 Air Putih</div>
+                                    <p>&bull; Berasal dari sumber air yang diolah secara alami (air minum biasa).</p>
+                                    <p>&bull; Tidak mengandung tambahan mineral khusus.</p>
+                                    <p>&bull; Cocok dikonsumsi setiap saat untuk mencegah dehidrasi.</p>
+                                </div>
+                                <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-3 space-y-1.5">
+                                    <div class="font-extrabold text-cyan-900 text-center border-b border-cyan-200 pb-1">🫧 Air Mineral</div>
+                                    <p>&bull; Mengandung mineral alami (Kalsium, Magnesium, Kalium, Sulfat).</p>
+                                    <p>&bull; <strong>Sulfat</strong>: membantu mencerna makanan lebih baik.</p>
+                                    <p>&bull; <strong>Kalium</strong>: menjaga tekanan darah normal.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-500 italic text-center mt-2">Sumber: https://indonesiabaik.id/infografis/beda-air-putih-dan-air-mineral</p>`,
+                    question: `Apa fungsi kandungan sulfat yang dimiliki air mineral?`,
+                    options: [
+                        `Menjaga tekanan darah normal.`,
+                        `Mencerna makanan lebih baik.`,
+                        `Membantu mencegah dehidrasi.`,
+                        `Mempermudah sistem metabolisme tubuh.`
+                    ]
+                },
+                // 12. PG - Infografis Air Putih vs Air Mineral (Alasan Cocok Setiap Saat)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Perhatikan infografis berikut!</p>
+                        <div class="rounded-2xl border-2 border-sky-200 bg-gradient-to-b from-sky-50 to-white p-4 shadow-sm max-w-md mx-auto">
+                            <h4 class="text-center font-extrabold text-sky-900 text-lg mb-3"><span class="text-orange-500">BEDA</span> Air Putih dan Air Mineral</h4>
+                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-1.5">
+                                    <div class="font-extrabold text-blue-900 text-center border-b border-blue-200 pb-1">💧 Air Putih</div>
+                                    <p>&bull; Diolah melalui proses alami.</p>
+                                    <p>&bull; Aman &amp; ringan dikonsumsi setiap saat.</p>
+                                    <p>&bull; Membantu mencegah dehidrasi.</p>
+                                </div>
+                                <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-3 space-y-1.5">
+                                    <div class="font-extrabold text-cyan-900 text-center border-b border-cyan-200 pb-1">🫧 Air Mineral</div>
+                                    <p>&bull; Mengandung mineral alami (Kalsium, Magnesium, Kalium, Sulfat).</p>
+                                    <p>&bull; <strong>Sulfat</strong>: membantu mencerna makanan lebih baik.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-500 italic text-center mt-2">Sumber: https://indonesiabaik.id/infografis/beda-air-putih-dan-air-mineral</p>`,
+                    question: `Mengapa air putih lebih cocok untuk dikonsumsi setiap saat?`,
+                    options: [
+                        `Pengolahan air putih melalui proses alami.`,
+                        `Kandungan air putih sangat banyak.`,
+                        `Sumber air putih mudah ditemukan.`,
+                        `Kandungan pH air putih lebih tinggi.`
+                    ]
+                },
+                // 13. PG - Gara-gara Ole (Peribahasa)
+                {
+                    type: "pg",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2">Gara-gara Ole</h4>
+                        <p class="mb-3 text-justify">Air hujan mengucur deras di jendela rumah Ole. Suara guntur membuat Ole hampir terjatuh dari kursi. "Le! Sini, Le!" Ibu Ole memanggil, suaranya terdengar panik. Air hujan mulai menggenangi teras. "Sepertinya ada yang menyumbat saluran drainase, Pak," sahut Pak Jaka.</p>
+                        <p class="mb-3 text-justify">Pagi berikutnya, hujan pun berhenti. Banjir surut. Ole keluar rumah dengan menjinjing ember. Di dalamnya ada catut, gunting, dan sekop. "Dapat satu!" Ole berhasil mencabut satu gelas plastik. "Wah, rajin kamu, Le!" Jantung Ole serasa akan copot mendengar suara Pak RT.</p>
+                        <p class="mb-2 text-justify">"Bapak masih tidak habis pikir. Siapa anak usil yang menyumbat seluruh lubang drainase?" "Iya, ya, Pak! Huh, siapa sih! Iseng banget!" sambil berkacak pinggang, Ole menimpali. Tetapi ujung telinganya memerah dan jantungnya berdegup lebih cepat. Padahal, Ole lah yang iseng menutup lubang dengan gelas plastik. Ole merasa khawatir karena <em>sepintar-pintarnya bangkai ditutupi, baunya akan tercium juga</em>.</p>
+                        <p class="text-[11px] text-gray-500 italic">Sumber: Zulfa Adiputri, Gara-gara Ole, Kemendikbudristek, 2022.</p>`,
+                    question: `Apa arti peribahasa bercetak miring dalam cerita?`,
+                    options: [
+                        `Sepandai-pandainya kita melakukan sesuatu, pasti bisa salah juga.`,
+                        `Sepandai-pandainya kita menutupi perbuatan, pasti ada balasannya.`,
+                        `Sepandai-pandainya kita menutupi perbuatan, pasti akan ketahuan.`,
+                        `Sepandai-pandainya melakukan sesuatu, tidak akan sempurna.`
+                    ]
+                },
+                // 14. PG - Pentingnya Hemat Energi (Kelengkapan Informasi)
+                {
+                    type: "pg",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2">Pentingnya Hemat Energi</h4>
+                        <p class="mb-3 text-justify">Energi berasal dari berbagai sumber daya alam. Sumber daya alam jumlahnya terbatas di bumi. Jika habis, sumber daya alam sulit untuk diganti. Oleh karena itu, kita harus menggunakan energi dengan bijak.</p>
+                        <p class="mb-3 text-justify">Kita bisa menghemat energi mulai dari rumah. Matikan lampu saat tidak digunakan. Cabut pengisi daya setelah dipakai. Gunakan alat elektronik yang hemat energi. Pilih sumber energi yang ramah lingkungan. Sebagai contoh, memanfaatkan tenaga surya atau angin. Kebiasaan ini membantu mengurangi pemborosan energi.</p>
+                        <p class="mb-3 text-justify">Penghematan energi juga bermanfaat bagi lingkungan. Energi yang boros membuat polusi udara meningkat. Polusi udara menyebabkan suhu bumi naik. Emisi karbon berasal dari pembakaran energi. Jika emisi berkurang, iklim menjadi lebih sehat. Hewan dan tumbuhan juga ikut terlindungi.</p>
+                        <p class="mb-2 text-justify">Hemat energi adalah tanggung jawab kita bersama. Semua orang bisa berperan menjaga lingkungan. Kebiasaan baik harus dimulai sekarang. Mulailah dari tindakan kecil setiap hari. Makin banyak orang hemat energi, bumi selamat. Mari kita jaga bumi untuk masa depan.</p>
+                        <p class="text-[11px] text-gray-500 italic">Sumber: Gana Buana/Media Indonesia (2024)</p>`,
+                    question: `Apakah informasi teks tersebut sudah lengkap?`,
+                    options: [
+                        `Belum lengkap, karena kurang menjelaskan cara hemat energi.`,
+                        `Belum lengkap, karena kurang membahas dampak pemborosan energi.`,
+                        `Sudah lengkap, karena hanya memuat manfaat hemat energi.`,
+                        `Sudah lengkap, karena setiap paragraf saling mendukung isi teks.`
+                    ]
+                },
+                // 15. PG - Pentingnya Hemat Energi (Pokok Masalah)
+                {
+                    type: "pg",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2">Pentingnya Hemat Energi</h4>
+                        <p class="mb-3 text-justify">Energi berasal dari berbagai sumber daya alam. Sumber daya alam jumlahnya terbatas di bumi. Jika habis, sumber daya alam sulit untuk diganti. Oleh karena itu, kita harus menggunakan energi dengan bijak.</p>
+                        <p class="mb-3 text-justify">Kita bisa menghemat energi mulai dari rumah. Matikan lampu saat tidak digunakan. Cabut pengisi daya setelah dipakai. Penghematan energi juga bermanfaat bagi lingkungan dan mengurangi emisi karbon. Hemat energi adalah tanggung jawab kita bersama agar bumi selamat dan generasi selanjutnya tetap bisa menikmati.</p>
+                        <p class="text-[11px] text-gray-500 italic">Sumber: Gana Buana/Media Indonesia (2024)</p>`,
+                    question: `Apakah pokok masalah dalam teks tersebut?`,
+                    options: [
+                        `Tenaga surya adalah energi terbaik untuk masa depan.`,
+                        `Semua orang harus menggunakan listrik secukupnya.`,
+                        `Penghematan energi penting untuk menjaga bumi.`,
+                        `Energi berasal dari sumber daya alam yang terbatas.`
+                    ]
+                },
+                // 16. PG - Infografis Sejarah Kerupuk (Prasasti)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Perhatikan infografis berikut!</p>
+                        <div class="rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-orange-50 p-4 shadow-sm max-w-md mx-auto">
+                            <h4 class="text-center font-extrabold text-amber-900 text-lg mb-3">🍘 Kriuk Sejarah Kerupuk</h4>
+                            <div class="space-y-2.5 text-xs text-gray-800">
+                                <div class="bg-white rounded-lg p-2.5 border border-amber-200">
+                                    <strong>Sejarah Tertua (Abad ke-9/10):</strong> Catatan tertua tentang kerupuk tertulis dalam <strong>Prasasti Batu Pura</strong> dengan nama <em>kerupuk rambak</em>.
+                                </div>
+                                <div class="bg-white rounded-lg p-2.5 border border-amber-200">
+                                    <strong>Kerupuk Tertua:</strong> Kerupuk <strong>Rambak</strong> (kulit sapi/kerbau) sudah dikonsumsi sejak lama di Jawa.
+                                </div>
+                                <div class="bg-white rounded-lg p-2.5 border border-amber-200">
+                                    <strong>Data Ekspor 2021:</strong> Nilai ekspor lebih dari <strong>35 juta dolar AS</strong> dengan berat ekspor lebih dari <strong>22 juta kilogram</strong>.
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-500 italic text-center mt-2">Sumber: historia.id/kultur/articles/kriuk-sejarah-kerupuk-DEZWdC</p>`,
+                    question: `Berdasarkan infografis tersebut, di manakah sejarah mengenai kerupuk pertama kali tertulis pada abad ke-9 atau ke-10?`,
+                    options: [`Dokumen ekspor Indonesia.`, `Buku Sejarah Kerupuk.`, `Prasasti Rambak.`, `Prasasti Batu Pura.`]
+                },
+                // 17. PG - Infografis Sejarah Kerupuk (Jenis Kerupuk)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Perhatikan infografis berikut!</p>
+                        <div class="rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-orange-50 p-4 shadow-sm max-w-md mx-auto">
+                            <h4 class="text-center font-extrabold text-amber-900 text-lg mb-3">🍘 Kriuk Sejarah Kerupuk</h4>
+                            <div class="space-y-2.5 text-xs text-gray-800">
+                                <div class="bg-white rounded-lg p-2.5 border border-amber-200">
+                                    <strong>Sejarah Tertua:</strong> Tertulis dalam <strong>Prasasti Batu Pura</strong> pada abad ke-9/10.
+                                </div>
+                                <div class="bg-white rounded-lg p-2.5 border border-amber-200">
+                                    <strong>Kerupuk Tertua:</strong> Kerupuk <strong>Rambak</strong> sudah dikonsumsi sejak lama.
+                                </div>
+                                <div class="bg-white rounded-lg p-2.5 border border-amber-200">
+                                    <strong>Ekspor 2021:</strong> Nilai ekspor &gt; 35 juta dolar AS | Berat ekspor &gt; 22 juta kg.
+                                </div>
+                            </div>
+                        </div>`,
+                    question: `Apa nama kerupuk yang sudah dikonsumsi sejak lama?`,
+                    options: [`Rengginang`, `Melarat`, `Rambak`, `Gendar`]
+                },
+                // 18. PG - Infografis Sejarah Kerupuk (Data Ekspor)
+                {
+                    type: "pg",
+                    stimulus: `<p class="mb-3">Perhatikan infografis berikut!</p>
+                        <div class="rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-orange-50 p-4 shadow-sm max-w-md mx-auto">
+                            <h4 class="text-center font-extrabold text-amber-900 text-lg mb-3">🍘 Kriuk Sejarah Kerupuk</h4>
+                            <div class="bg-white rounded-lg p-3 border border-amber-200 text-xs text-gray-800 space-y-1.5">
+                                <p>&bull; Sejarah tertulis di <strong>Prasasti Batu Pura</strong> (abad ke-9/10).</p>
+                                <p>&bull; Jenis tertua: <strong>Kerupuk Rambak</strong>.</p>
+                                <p>&bull; <strong>Ekspor 2021:</strong> Nilai ekspor lebih dari <strong>35 juta dolar AS</strong> dan berat ekspor lebih dari <strong>22 juta kilogram</strong>.</p>
+                            </div>
+                        </div>`,
+                    question: `Berdasarkan data ekspor pada infografis, jika sebuah perusahaan ingin menghitung rata-rata nilai jual kerupuk asal Indonesia per kilogramnya pada tahun 2021, informasi manakah yang harus mereka gunakan?`,
+                    options: [
+                        `Jenis kerupuk yang paling banyak dikonsumsi dan sejarah kerupuk sejak abad ke-9.`,
+                        `Nilai ekspor lebih dari 35 juta dolar AS dan berat ekspor lebih dari 22 juta kilogram.`,
+                        `Nama Prasasti Batu Pura dan jenis kerupuk rambak sebagai kerupuk tertua.`,
+                        `Tekstur renyah kerupuk dan harga kerupuk yang relatif murah di masyarakat.`
+                    ]
+                },
+                // 19. PG - Puisi Surat untuk Sahabat (Makna Larik)
+                {
+                    type: "pg",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2 text-center">Surat untuk Sahabat</h4>
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center italic leading-relaxed space-y-3 font-medium text-gray-800 text-sm">
+                            <p>Senyum itu enggan lepas dari bibirmu<br>Ketika kau melihat kedatanganku<br>Uluran tanganmu menyambutku<br>Untuk selalu bersama dan saling berpegang erat<br>Menghadapi segala suka maupun duka</p>
+                            <p>Bila sesekali kau marah<br>Itu karena aku tak mau memahamimu<br>Bila sesekali aku berbuat salah<br>Maafmu selalu terbuka untukku</p>
+                            <p>Kata terima kasih kuanggap lebih manis daripada kata maaf<br>untuk segala keceriaan yang selalu kau bagi<br>untuk segala ketulusan hati yang selalu kau beri<br>dan untuk <strong>kesetiaan yang tak akan pernah lekang oleh masa</strong></p>
+                            <p>Bila kita dewasa nanti<br>dan jarak juga waktu memisahkan kita<br>Satu harapku dalam hati<br>Kata persahabatan tidak akan pernah menjadi sebuah kenangan</p>
+                        </div>`,
+                    question: `"kesetiaan yang tak akan pernah lekang oleh masa"<br>Makna pada larik puisi tersebut adalah ....`,
+                    options: [
+                        `Simbol penerimaan, dukungan, dan rasa aman dalam persahabatan.`,
+                        `Ungkapan kebahagiaan saat bertemu seseorang yang lama tidak bertemu.`,
+                        `Penghargaan dan rasa syukur sebagai hal yang berkesan dalam persahabatan.`,
+                        `Lambang hubungan abadi, tetap kuat meski waktu atau jarak memisahkan.`
+                    ]
+                },
+                // 20. PG - Puisi Surat untuk Sahabat (Pesan)
+                {
+                    type: "pg",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2 text-center">Surat untuk Sahabat</h4>
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center italic leading-relaxed space-y-3 font-medium text-gray-800 text-sm">
+                            <p>Senyum itu enggan lepas dari bibirmu / Ketika kau melihat kedatanganku<br>Uluran tanganmu menyambutku / Menghadapi segala suka maupun duka</p>
+                            <p>Bila sesekali aku berbuat salah / Maafmu selalu terbuka untukku<br>dan untuk kesetiaan yang tak akan pernah lekang oleh masa</p>
+                            <p>Bila kita dewasa nanti / Satu harapku dalam hati<br>Kata persahabatan tidak akan pernah menjadi sebuah kenangan</p>
+                        </div>`,
+                    question: `Pesan apa yang ingin disampaikan dalam puisi tersebut?`,
+                    options: [
+                        `Persahabatan membutuhkan pengertian, kesetiaan, dan saling menghargai.`,
+                        `Persahabatan harus selalu diutamakan di atas hubungan dengan keluarga.`,
+                        `Persahabatan membuat seseorang harus mengalah demi menjaga hubungan.`,
+                        `Persahabatan sering diuji oleh konflik sehingga tidak selalu bertahan.`
+                    ]
+                },
+                // 21. PGK - Banjir Bandang
+                {
+                    type: "pgk",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2">Banjir Bandang</h4>
+                        <p class="mb-2 text-justify">Banjir bandang adalah bencana hidrometeorologi yang terjadi akibat akumulasi hujan ekstrem dalam waktu singkat sehingga air tidak sempat diserap tanah. Selain merusak infrastruktur, banjir bandang juga menyebabkan gangguan sanitasi yang dapat memicu penyakit seperti diare atau infeksi kulit.</p>`,
+                    question: `Peristiwa apakah yang diceritakan dalam teks tersebut? <em>(Jawaban benar lebih dari satu)</em>`,
+                    options: [
+                        `Banjir bandang disebabkan hujan ekstrem dalam waktu singkat, sehingga air tidak diserap tanah.`,
+                        `Banjir bandang tidak akan terjadi seandainya warga tidak membuang sampah sembarangan.`,
+                        `Banjir bandang menyebabkan gangguan sanitasi dan dapat memicu penyakit diare dan infeksi kulit.`
+                    ]
+                },
+                // 22. PGK - Pengaruh Media Sosial (Koherensi Paragraf)
+                {
+                    type: "pgk",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2">Pengaruh Media Sosial Bagi Remaja</h4>
+                        <p class="mb-2 text-justify"><strong>Paragraf 1:</strong> Media sosial memiliki banyak pengaruh positif maupun negatif dalam kehidupan remaja, termasuk risiko gangguan mental.</p>
+                        <p class="text-justify"><strong>Paragraf 2:</strong> Media sosial memiliki pengaruh yang besar terhadap kesehatan mental remaja, terutama melalui interaksi dengan teman sebaya. Namun, media sosial juga membawa risiko seperti <em>cyberbullying</em> dan tekanan sosial.</p>`,
+                    question: `Pilihlah dua jawaban yang benar! Kedua paragraf memiliki hubungan yang relevan dan koheren karena ....`,
+                    options: [
+                        `Penggunaan repetisi atau pengulangan pada awal paragraf untuk menjaga fokus pada topik.`,
+                        `Paragraf kedua memperluas gagasan pada paragraf kesatu dan tidak melenceng dari gagasan sebelumnya.`,
+                        `Penggunaan kata konjungsi, "namun" dan "oleh karena itu" sebagai jembatan untuk memahami kalimat dengan baik.`
+                    ]
+                },
+                // 23. PGK - Bahaya Merokok (Gagasan Pendukung)
+                {
+                    type: "pgk",
+                    stimulus: `<h4 class="font-bold text-pusmendik-dark mb-2">Bahaya Merokok</h4>
+                        <p class="text-justify">Racun utama dalam rokok yaitu tar, nikotin, dan karbon monoksida. Nikotin merangsang otak untuk memproduksi serotonin lebih banyak yang menyebabkan kecanduan. Adapun karbon monoksida merupakan sejenis gas yang tidak memiliki bau dan mengurangi oksigen dalam darah.</p>`,
+                    question: `Gagasan pendukung yang terdapat pada paragraf tersebut adalah .... <em>(Jawaban benar lebih dari satu)</em>`,
+                    options: [
+                        `Tar, nikotin, dan karbon monoksida adalah racun utama dalam rokok.`,
+                        `Nikotin merangsang otak untuk memproduksi serotonin lebih banyak.`,
+                        `Karbon monoksida merupakan sejenis gas yang tidak memiliki bau.`
+                    ]
+                },
+                // 24. PGK - Infografis Air Putih vs Mineral (Warna Oranye)
+                {
+                    type: "pgk",
+                    stimulus: `<p class="mb-2">Perhatikan judul infografis berikut:</p>
+                        <div class="p-4 bg-sky-50 border border-sky-200 rounded-xl text-center">
+                            <h4 class="text-2xl font-extrabold text-sky-900"><span class="text-orange-500">BEDA</span> Air Putih dan Air Mineral</h4>
+                        </div>`,
+                    question: `Mengapa kata "BEDA" pada judul infografis berwarna oranye? <em>(Pilih lebih dari satu jawaban benar)</em>`,
+                    options: [
+                        `Menekankan pokok utama yang ingin disampaikan dalam infografis.`,
+                        `Menonjolkan informasi penting yang sedang dibahas dalam infografis.`,
+                        `Menunjukkan bahwa warna oranye adalah warna air mineral.`
+                    ]
+                },
+                // 25. PGK - Gara-gara Ole ("tidak habis pikir")
+                {
+                    type: "pgk",
+                    stimulus: `<p class="italic bg-gray-50 p-4 rounded-lg border-l-4 border-pusmendik-primary">"Bapak masih <strong>tidak habis pikir</strong>. Siapa anak usil yang menyumbat seluruh lubang drainase?"</p>`,
+                    question: `Apa arti ungkapan "tidak habis pikir" dalam cerita tersebut? <em>(Pilih dua jawaban yang benar)</em>`,
+                    options: [
+                        `Merasa heran dan bingung.`,
+                        `Tidak dapat memahami dengan akal sehat.`,
+                        `Tidak dapat berpikir mencari jalan keluar.`
+                    ]
+                },
+                // 26. BS - Banjir Bandang (Sesuai / Tidak Sesuai)
+                {
+                    type: "bs",
+                    stimulus: `<p class="text-justify">Banjir bandang dipicu oleh kombinasi faktor alam seperti curah hujan tinggi, longsor di hulu, lereng terjal, serta faktor manusia seperti penebangan liar, pembangunan di bantaran sungai, dan buruknya tata ruang.</p>`,
+                    question: `Tentukan <strong>Benar (Sesuai)</strong> atau <strong>Salah (Tidak Sesuai)</strong> untuk setiap pernyataan berikut!`,
+                    statements: [
+                        `Banjir bandang yang menerjang Aceh, Sumatera Utara, dan Sumatera Barat tidak hanya disebabkan oleh curah hujan tinggi, melainkan juga akibat penebangan liar.`,
+                        `Di kota-kota besar pembangunan di sekitar sungai perlu dikendalikan untuk mengurangi dampak besar banjir bandang.`,
+                        `Rumah-rumah yang berada di bantaran sungai sebaiknya digusur sebelum jatuhnya korban jiwa lebih banyak.`
+                    ]
+                },
+                // 27. BS - Puisi Waktu
+                {
+                    type: "bs",
+                    stimulus: `<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center italic text-sm">
+                        <p>Waktu seperti burung tanpa hinggapan / Melewati hari-hari rubuh tanpa ratapan<br>Dengan nyanyi dan tangis angin silir / Menunjuk arah cinta dan arah keranda</p>
+                    </div>`,
+                    question: `Berdasarkan puisi "Waktu" karya W.S. Rendra, tentukan <strong>Benar</strong> atau <strong>Salah</strong> pernyataan berikut!`,
+                    statements: [
+                        `"Waktu seperti burung tanpa hinggapan" menimbulkan respon emosional kemarahan atas waktu berjalan begitu cepat.`,
+                        `Respon emosional yang tergambar dalam puisi tersebut adalah rasa termotivasi untuk memaknai hidup daripada hanya berpasrah diri.`,
+                        `Meskipun ada kata "nyanyi", respons emosional puisi ini lebih condong pada perasaan kesedihan atau melankolis.`
+                    ]
+                },
+                // 28. BS - Pentingnya Hemat Energi
+                {
+                    type: "bs",
+                    stimulus: `<p class="text-justify">Sumber daya alam jumlahnya terbatas di bumi dan sulit diganti jika habis. Energi yang boros membuat polusi udara dan emisi karbon meningkat sehingga suhu bumi naik.</p>`,
+                    question: `Mengapa kita harus menghemat energi? Klik <strong>Benar</strong> atau <strong>Salah</strong> berdasarkan isi teks!`,
+                    statements: [
+                        `Karena hemat energi membuat kita hemat listrik.`,
+                        `Karena sumber daya terbatas dan sulit digantikan.`,
+                        `Karena emisi karbon bisa menurunkan kualitas iklim.`
+                    ]
+                },
+                // 29. BS - Gara-gara Ole (Kiasan gugup/takut)
+                {
+                    type: "bs",
+                    stimulus: `<p class="text-justify">Saat Pak RT memuji Ole yang membersihkan drainase, jantung Ole serasa akan copot, wajahnya serius, alisnya menukik, tetapi ujung telinganya memerah dan jantungnya berdegup lebih cepat.</p>`,
+                    question: `Tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk kalimat yang menggambarkan perasaan gugup atau takut!`,
+                    statements: [
+                        `Tetapi, ujung telinganya memerah dan jantungnya berdegup lebih cepat.`,
+                        `Jantung Ole serasa akan copot mendengar suara Pak RT.`,
+                        `Wajahnya serius dan alisnya menukik.`
+                    ]
+                },
+                // 30. BS - Puisi Surat untuk Sahabat (Kerinduan)
+                {
+                    type: "bs",
+                    stimulus: `<div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center italic text-sm">
+                        <p>Senyum itu enggan lepas dari bibirmu / Uluran tanganmu menyambutku<br>Maafmu selalu terbuka untukku / Satu harapku dalam hati</p>
+                    </div>`,
+                    question: `Larik manakah yang menunjukkan perasaan kerinduan dalam puisi tersebut? Klik <strong>Benar</strong> atau <strong>Salah</strong>!`,
+                    statements: [
+                        `Senyum itu enggan lepas dari bibirmu.`,
+                        `Uluran tanganmu menyambutku.`,
+                        `Maafmu selalu terbuka untukku.`,
+                        `Satu harapku dalam hati.`
+                    ]
+                }
+            ]
+        };
+
+        // Fungsi menggambar kubus satuan isometrik untuk Soal 28 (34 kubus)
+        function drawIsometricCubes28() {
+            const svg = document.getElementById('svg-kubus-28');
+            if (!svg) return;
+            svg.innerHTML = '';
+
+            const ns = 'http://www.w3.org/2000/svg';
+            const rx = 24; // setengah lebar muka isometrik
+            const ry = 13; // setengah tinggi muka isometrik
+            const h = 26;  // tinggi sisi kubus
+            const originX = 165;
+            const originY = 122;
+
+            function drawCube(x, y, z) {
+                const cx = originX + (x - y) * rx;
+                const cy = originY + (x + y) * ry - z * h;
+
+                const g = document.createElementNS(ns, 'g');
+
+                // Sisi atas
+                const top = document.createElementNS(ns, 'polygon');
+                top.setAttribute('points', `${cx},${cy - ry} ${cx + rx},${cy} ${cx},${cy + ry} ${cx - rx},${cy}`);
+                top.setAttribute('fill', '#fca5a5');
+                top.setAttribute('stroke', '#1f2937');
+                top.setAttribute('stroke-width', '1.2');
+                top.setAttribute('stroke-linejoin', 'round');
+
+                // Sisi kiri
+                const left = document.createElementNS(ns, 'polygon');
+                left.setAttribute('points', `${cx - rx},${cy} ${cx},${cy + ry} ${cx},${cy + ry + h} ${cx - rx},${cy + h}`);
+                left.setAttribute('fill', '#f87171');
+                left.setAttribute('stroke', '#1f2937');
+                left.setAttribute('stroke-width', '1.2');
+                left.setAttribute('stroke-linejoin', 'round');
+
+                // Sisi kanan
+                const right = document.createElementNS(ns, 'polygon');
+                right.setAttribute('points', `${cx},${cy + ry} ${cx + rx},${cy} ${cx + rx},${cy + h} ${cx},${cy + ry + h}`);
+                right.setAttribute('fill', '#ef4444');
+                right.setAttribute('stroke', '#1f2937');
+                right.setAttribute('stroke-width', '1.2');
+                right.setAttribute('stroke-linejoin', 'round');
+
+                g.appendChild(top);
+                g.appendChild(left);
+                g.appendChild(right);
+                svg.appendChild(g);
+            }
+
+            // Susunan 34 kubus satuan (sesuai gambar soal nomor 28)
+            // Kolom (x, y) dengan tinggi z tumpukan
+            const heights = [
+                // x = 0 (belakang)
+                [0, 0, 4], [0, 1, 2], [0, 2, 2], [0, 3, 2], [0, 4, 2],
+                // x = 1
+                [1, 0, 4], [1, 1, 2], [1, 2, 2], [1, 3, 2],
+                // x = 2
+                [2, 0, 4], [2, 1, 2], [2, 2, 2],
+                // x = 3
+                [3, 0, 2], [3, 1, 2],
+                // x = 4
+                [4, 0, 2]
+            ];
+            // Total kubus: (4+2+2+2+2) + (4+2+2+2) + (4+2+2) + (2+2) + 2 = 12 + 10 + 8 + 4 + 2? -> koreksi ke tepat 34:
+            const stacks = [
+                [0, 0, 4], [0, 1, 4], [0, 2, 4],
+                [1, 0, 2], [1, 1, 2], [1, 2, 2], [1, 3, 2],
+                [2, 0, 2], [2, 1, 2], [2, 2, 2], [2, 3, 2],
+                [3, 0, 2], [3, 1, 2],
+                [0, 3, 2]
+            ];
+            // Total = 12 + 8 + 8 + 4 + 2 = 34 kubus satuan
+
+            // Urutkan dari belakang ke depan (painter's algorithm)
+            const cubes = [];
+            stacks.forEach(([x, y, count]) => {
+                for (let z = 0; z < count; z++) {
+                    cubes.push({ x, y, z });
+                }
+            });
+            cubes.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.z - b.z);
+            cubes.forEach(c => drawCube(c.x, c.y, c.z));
+        }
+
+        // Kunci Jawaban Resmi untuk Perhitungan Skor Otomatis (indeks 0=A, 1=B, 2=C, 3=D)
+        const ANSWER_KEYS = {
+            "Matematika": [
+                0, // 1
+                2, // 2
+                3, // 3
+                { 0: 'B', 1: 'S', 2: 'B' }, // 4
+                [1, 2], // 5
+                { 0: 'B', 1: 'S', 2: 'B' }, // 6
+                [0, 1], // 7
+                0, // 8
+                3, // 9
+                [0, 1], // 10
+                3, // 11
+                1, // 12
+                2, // 13
+                1, // 14
+                1, // 15
+                1, // 16
+                { 0: 'S', 1: 'B', 2: 'B' }, // 17
+                0, // 18
+                { 0: 'S', 1: 'B', 2: 'B' }, // 19
+                0, // 20
+                0, // 21
+                2, // 22
+                { 0: 'B', 1: 'S', 2: 'B' }, // 23
+                { 0: 'B', 1: 'B', 2: 'S' }, // 24
+                [0, 2], // 25
+                0, // 26
+                2, // 27
+                2, // 28
+                1, // 29
+                3  // 30
+            ],
+            "Bahasa Indonesia": [
+                0, // 1. banjir bandang (A)
+                3, // 2. Media sosial membantu remaja... (D)
+                2, // 3. (1),(4),(2),(3) (C)
+                0, // 4. waktu yang terus bergerak (A)
+                2, // 5. pendengaran dan penglihatan (C)
+                3, // 6. D
+                2, // 7. Fatim terpilih mewakili sekolah... (C)
+                0, // 8. mengantarkan gurame bumbu kuning... (A)
+                1, // 9. malam hari, di luar rumah (B)
+                2, // 10. personifikasi (C)
+                1, // 11. Mencerna makanan lebih baik (B)
+                0, // 12. Pengolahan air putih melalui proses alami (A)
+                2, // 13. pasti akan ketahuan (C)
+                3, // 14. Sudah lengkap, karena setiap paragraf saling mendukung (D)
+                2, // 15. Penghematan energi penting untuk menjaga bumi (C)
+                3, // 16. Prasasti Batu Pura (D)
+                2, // 17. Rambak (C)
+                1, // 18. Nilai ekspor > 35 juta USD & berat > 22 juta kg (B)
+                3, // 19. Lambang hubungan abadi... (D)
+                0, // 20. Persahabatan membutuhkan pengertian... (A)
+                [0, 2], // 21. PGK banjir bandang (A, C)
+                [0, 1], // 22. PGK media sosial (A, B)
+                [1, 2], // 23. PGK bahaya merokok (B, C)
+                [0, 1], // 24. PGK BEDA oranye (A, B)
+                [0, 1], // 25. PGK tidak habis pikir (A, B)
+                { 0: 'B', 1: 'B', 2: 'S' }, // 26. BS banjir bandang
+                { 0: 'S', 1: 'B', 2: 'B' }, // 27. BS puisi waktu
+                { 0: 'B', 1: 'B', 2: 'B' }, // 28. BS hemat energi
+                { 0: 'B', 1: 'B', 2: 'S' }, // 29. BS Gara-gara Ole
+                { 0: 'S', 1: 'B', 2: 'S', 3: 'B' } // 30. BS Surat untuk Sahabat
+            ]
+        };
+
+        // State Aplikasi
+        const STORAGE_KEY = 'tka_sd_2027_state_v1';
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbz1ZqrHJnX-y8rrsxFs4NSqRYWkva8EmJzOEbvuHEEMNGtlCx1uD_aXxI5oUUJjLPg_BA/exec';
+        let appConfig = {
+            token: 'TKA2026',
+            durationMinutes: 90
+        };
+        let lastResultPayload = null;
+        let state = {
+            view: 'login',
+            user: null,
+            currentIndex: 0,
+            answers: {},
+            ragu: {},
+            remainingSeconds: 5400,
+            fontSizeOffset: 0
+        };
+        let timerInterval = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            populateSekolah();
+            setTodayDate();
+            loadConfigAndState();
+            fetchConfigFromSheet();
+            fetchQuestionsFromSheet('Matematika');
+            fetchQuestionsFromSheet('Bahasa Indonesia');
+            attachEventListeners();
+            renderCurrentView();
+            checkAutoResumePrompt();
+        });
+
+        function populateSekolah() {
+            const select = document.getElementById('input-sekolah');
+            if (!select) return;
+            select.innerHTML = '<option value="">-- Pilih Asal Sekolah --</option>';
+            DAFTAR_SEKOLAH.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s;
+                opt.textContent = s;
+                select.appendChild(opt);
+            });
+        }
+
+        function setTodayDate() {
+            const el = document.getElementById('input-tanggal');
+            if (!el) return;
+            const now = new Date();
+            el.value = now.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        function loadConfigAndState() {
+            try {
+                const savedCfg = localStorage.getItem('tka_sd_2027_config');
+                if (savedCfg) {
+                    const parsedCfg = JSON.parse(savedCfg);
+                    if (parsedCfg.token) appConfig.token = String(parsedCfg.token).toUpperCase();
+                    if (parsedCfg.durationMinutes) appConfig.durationMinutes = Number(parsedCfg.durationMinutes) || 90;
+                }
+            } catch (e) {
+                console.warn('Gagal memuat konfigurasi lokal:', e);
+            }
+
+            try {
+                const savedState = localStorage.getItem(STORAGE_KEY);
+                if (savedState) {
+                    const parsed = JSON.parse(savedState);
+                    if (parsed && typeof parsed === 'object') {
+                        state = { ...state, ...parsed };
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal memuat state ujian lokal:', e);
+            }
+        }
+
+        // Peringatan agar tidak sengaja menutup tab saat ujian berlangsung
+        window.addEventListener('beforeunload', (e) => {
+            if (state.view === 'exam' && state.user) {
+                saveState();
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Menampilkan opsi Lanjutkan Ujian jika terdeteksi progres tersimpan setelah reload
+        function checkAutoResumePrompt() {
+            if (state.view === 'exam' && state.user) {
+                const answeredCount = getQuestions().filter((_, i) => isQuestionAnswered(i)).length;
+                const mins = Math.floor(state.remainingSeconds / 60);
+                const secs = state.remainingSeconds % 60;
+                const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                const lastSaved = state.lastSavedAt ? new Date(state.lastSavedAt).toLocaleTimeString('id-ID') : 'baru saja';
+
+                showModal(
+                    'Progres Ujian Ditemukan',
+                    `Sesi ujian atas nama <strong>${state.user.nama}</strong> (${state.user.mapel}) berhasil dipulihkan otomatis.<br><br>
+                    &bull; Jawaban tersimpan: <strong>${answeredCount} / ${getQuestions().length} soal</strong><br>
+                    &bull; Sisa waktu: <strong>${timeStr}</strong><br>
+                    &bull; Terakhir disimpan: <strong>${lastSaved}</strong><br><br>
+                    Silakan klik <strong>Lanjutkan Ujian</strong> untuk meneruskan pengerjaan.`,
+                    'info',
+                    [
+                        { text: 'Mulai Ulang / Logout', cls: 'bg-gray-200 text-gray-800', action: () => { closeModal(); resetToDashboard(); } },
+                        { text: 'Lanjutkan Ujian', cls: 'bg-pusmendik-primary text-white', action: () => { closeModal(); } }
+                    ]
+                );
+            }
+        }
+
+        // Mengambil konfigurasi terbaru (token & durasi) dari Google Spreadsheet
+        async function fetchConfigFromSheet() {
+            try {
+                const res = await fetch(`${GAS_URL}?action=getConfig`);
+                if (!res.ok) return;
+                const cfg = await res.json();
+                if (cfg && cfg.token) appConfig.token = String(cfg.token).toUpperCase();
+                if (cfg && cfg.durationMinutes) appConfig.durationMinutes = Number(cfg.durationMinutes) || 90;
+                localStorage.setItem('tka_sd_2027_config', JSON.stringify(appConfig));
+            } catch (e) {
+                console.warn('Gagal mengambil konfigurasi dari Spreadsheet:', e);
+            }
+        }
+
+        // Mengecek koneksi ke Web App Google Apps Script sekaligus menyesuaikan data terbaru (Konfigurasi & Bank Soal)
+        async function simulateSyncSheets() {
+            const btn = document.getElementById('btn-sync-sheets');
+            const oldHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Sinkronisasi...';
+            }
+            try {
+                const res = await fetch(`${GAS_URL}?action=getConfig`);
+                if (res.ok) {
+                    const cfg = await res.json();
+                    if (cfg && cfg.token) appConfig.token = String(cfg.token).toUpperCase();
+                    if (cfg && cfg.durationMinutes) appConfig.durationMinutes = Number(cfg.durationMinutes) || 90;
+                    localStorage.setItem('tka_sd_2027_config', JSON.stringify(appConfig));
+
+                    const [countMtk, countBin] = await Promise.all([
+                        fetchQuestionsFromSheet('Matematika'),
+                        fetchQuestionsFromSheet('Bahasa Indonesia')
+                    ]);
+
+                    showModal(
+                        'Sinkronisasi Berhasil',
+                        `Terhubung ke server Google Spreadsheet! Data berhasil disesuaikan:<br><br>
+                        &bull; Token aktif &amp; durasi: <strong>${appConfig.durationMinutes} menit</strong><br>
+                        &bull; Bank Soal Matematika: <strong>${countMtk > 0 ? countMtk + ' soal (Spreadsheet)' : 'soal bawaan'}</strong><br>
+                        &bull; Bank Soal Bahasa Indonesia: <strong>${countBin > 0 ? countBin + ' soal (Spreadsheet)' : 'soal bawaan'}</strong>`,
+                        'info',
+                        [{ text: 'OK', cls: 'bg-pusmendik-primary text-white', action: closeModal }]
+                    );
+                } else {
+                    throw new Error('Status bukan OK');
+                }
+            } catch (e) {
+                showModal('Koneksi Gagal', 'Tidak dapat menghubungi server Google Spreadsheet. Pastikan koneksi internet stabil dan Web App sudah di-deploy dengan akses "Siapa saja".', 'warning', [
+                    { text: 'OK', cls: 'bg-pusmendik-primary text-white', action: closeModal }
+                ]);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = oldHtml;
+                }
+            }
+        }
+
+        function saveState() {
+            try {
+                state.lastSavedAt = Date.now();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Gagal menyimpan state:', e);
+            }
+        }
+
+        function attachEventListeners() {
+            document.getElementById('form-login').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const nama = document.getElementById('input-nama').value.trim();
+                const kelas = document.getElementById('input-kelas').value;
+                const sekolah = document.getElementById('input-sekolah').value;
+                const mapel = document.getElementById('input-mapel').value;
+                const tanggal = document.getElementById('input-tanggal').value;
+
+                const randomNik = '27-' + Math.floor(1000 + Math.random() * 9000) + '-' + Math.floor(1000 + Math.random() * 9000);
+                state.user = { nama, kelas, sekolah, mapel, tanggal, nik: randomNik };
+                state.currentIndex = 0;
+                state.answers = {};
+                state.ragu = {};
+                state.remainingSeconds = appConfig.durationMinutes * 60;
+                state.view = 'confirm';
+                saveState();
+                renderCurrentView();
+            });
+        }
+
+        function renderCurrentView() {
+            ['view-login', 'view-confirm', 'view-exam', 'view-finish'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            const headerInfo = document.getElementById('header-user-info');
+            if (state.user && (state.view === 'confirm' || state.view === 'exam' || state.view === 'finish')) {
+                headerInfo.classList.remove('hidden');
+                document.getElementById('nav-nama-peserta').textContent = state.user.nama;
+                document.getElementById('nav-sekolah-peserta').textContent = state.user.sekolah;
+            } else {
+                headerInfo.classList.add('hidden');
+            }
+
+            if (state.view === 'login') {
+                stopTimer();
+                document.getElementById('view-login').classList.remove('hidden');
+            } else if (state.view === 'confirm') {
+                stopTimer();
+                document.getElementById('view-confirm').classList.remove('hidden');
+                document.getElementById('conf-kode').textContent = state.user.nik;
+                document.getElementById('conf-nama').textContent = `${state.user.nama} (${state.user.kelas})`;
+                document.getElementById('conf-sekolah').textContent = state.user.sekolah;
+                document.getElementById('conf-mapel').textContent = state.user.mapel;
+                document.getElementById('conf-waktu').textContent = `${state.user.tanggal} / ${appConfig.durationMinutes} Menit`;
+                document.getElementById('conf-token-input').value = '';
+                document.getElementById('conf-error').classList.add('hidden');
+            } else if (state.view === 'exam') {
+                document.getElementById('view-exam').classList.remove('hidden');
+                document.getElementById('badge-mapel').textContent = state.user.mapel;
+                renderQuestion();
+                startTimer();
+            } else if (state.view === 'finish') {
+                stopTimer();
+                document.getElementById('view-finish').classList.remove('hidden');
+                document.getElementById('finish-nama').textContent = state.user.nama;
+                document.getElementById('finish-mapel').textContent = state.user.mapel;
+                document.getElementById('finish-tanggal').textContent = state.user.tanggal;
+            }
+        }
+
+        function startExam() {
+            const inputTok = document.getElementById('conf-token-input').value.trim().toUpperCase();
+            if (inputTok !== appConfig.token.toUpperCase()) {
+                document.getElementById('conf-error').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('conf-error').classList.add('hidden');
+            state.view = 'exam';
+            saveState();
+            renderCurrentView();
+        }
+
+        function getQuestions() {
+            return DEFAULT_QUESTIONS[state.user.mapel] || DEFAULT_QUESTIONS["Matematika"];
+        }
+
+        function isQuestionAnswered(idx) {
+            const q = getQuestions()[idx];
+            const ans = state.answers[idx];
+            if (!q || ans === undefined || ans === null) return false;
+            if (q.type === 'pg' || !q.type) return typeof ans === 'number';
+            if (q.type === 'pgk') return Array.isArray(ans) && ans.length > 0;
+            if (q.type === 'bs') return typeof ans === 'object' && Object.keys(ans).length === q.statements.length;
+            return false;
+        }
+
+        function renderQuestion() {
+            const questions = getQuestions();
+            const q = questions[state.currentIndex];
+            const total = questions.length;
+            const qType = q.type || 'pg';
+
+            document.getElementById('badge-nomor-soal').textContent = state.currentIndex + 1;
+            const tipeEl = document.getElementById('badge-tipe');
+            if (qType === 'pg') tipeEl.textContent = 'Pilihan Ganda';
+            else if (qType === 'pgk') tipeEl.textContent = 'Pilihan Ganda Kompleks';
+            else if (qType === 'bs') tipeEl.textContent = 'Benar / Salah';
+
+            document.getElementById('soal-stimulus').innerHTML = q.stimulus;
+            if (q.image) {
+                const imgWrap = document.createElement('div');
+                imgWrap.className = 'mt-3 flex justify-center';
+                imgWrap.innerHTML = `<img src="${q.image}" alt="Gambar Soal ${state.currentIndex + 1}" class="max-w-full h-auto rounded-lg border border-gray-200 shadow-sm" onerror="this.style.display='none'">`;
+                document.getElementById('soal-stimulus').appendChild(imgWrap);
+            }
+            document.getElementById('soal-pertanyaan').innerHTML = q.question;
+
+            if (state.user.mapel === 'Matematika' && state.currentIndex === 27) {
+                setTimeout(drawIsometricCubes28, 0);
+            }
+
+            applyFontSize();
+
+            const opsiContainer = document.getElementById('soal-opsi');
+            opsiContainer.innerHTML = '';
+
+            if (qType === 'pg') {
+                const labels = ['A', 'B', 'C', 'D'];
+                q.options.forEach((optHtml, idx) => {
+                    const isChecked = state.answers[state.currentIndex] === idx;
+                    const labelEl = document.createElement('label');
+                    labelEl.className = 'anbk-option flex items-start space-x-3 cursor-pointer group';
+                    labelEl.innerHTML = `
+                        <input type="radio" name="opsi-soal" value="${idx}" ${isChecked ? 'checked' : ''} class="hidden" onchange="selectAnswerPG(${idx})">
+                        <span class="option-circle w-8 h-8 rounded-full border-2 border-gray-400 flex items-center justify-center font-bold text-sm text-gray-700 flex-shrink-0 mt-0.5 transition group-hover:border-pusmendik-primary">
+                            ${labels[idx]}
+                        </span>
+                        <div class="option-card flex-1 px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-800 transition group-hover:border-blue-300">
+                            ${optHtml}
+                        </div>
+                    `;
+                    opsiContainer.appendChild(labelEl);
+                });
+            } else if (qType === 'pgk') {
+                const selected = Array.isArray(state.answers[state.currentIndex]) ? state.answers[state.currentIndex] : [];
+                q.options.forEach((optHtml, idx) => {
+                    const isChecked = selected.includes(idx);
+                    const labelEl = document.createElement('label');
+                    labelEl.className = 'anbk-checkbox flex items-start space-x-3 cursor-pointer group';
+                    labelEl.innerHTML = `
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} class="hidden" onchange="toggleAnswerPGK(${idx}, this.checked)">
+                        <span class="check-box w-6 h-6 rounded border-2 border-gray-400 flex items-center justify-center text-xs text-transparent flex-shrink-0 mt-1 transition group-hover:border-pusmendik-primary">
+                            <i class="fa-solid fa-check"></i>
+                        </span>
+                        <div class="option-card flex-1 px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-800 transition group-hover:border-blue-300">
+                            ${optHtml}
+                        </div>
+                    `;
+                    opsiContainer.appendChild(labelEl);
+                });
+            } else if (qType === 'bs') {
+                const ansMap = (state.answers[state.currentIndex] && typeof state.answers[state.currentIndex] === 'object') ? state.answers[state.currentIndex] : {};
+                const table = document.createElement('table');
+                table.className = 'w-full text-sm border-collapse border border-gray-300 rounded-lg overflow-hidden';
+                table.innerHTML = `
+                    <thead>
+                        <tr class="bg-pusmendik-light text-pusmendik-dark">
+                            <th class="border border-gray-300 px-3 py-2 text-left">Pernyataan</th>
+                            <th class="border border-gray-300 px-3 py-2 text-center w-20">Benar</th>
+                            <th class="border border-gray-300 px-3 py-2 text-center w-20">Salah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${q.statements.map((st, sIdx) => `
+                            <tr class="${sIdx % 2 === 1 ? 'bg-gray-50' : 'bg-white'}">
+                                <td class="border border-gray-300 px-3 py-2.5 text-gray-800">${st}</td>
+                                <td class="border border-gray-300 px-3 py-2.5 text-center">
+                                    <input type="radio" name="bs-${state.currentIndex}-${sIdx}" value="B" ${ansMap[sIdx] === 'B' ? 'checked' : ''}
+                                        onchange="selectAnswerBS(${sIdx}, 'B')" class="w-4 h-4 accent-pusmendik-dark cursor-pointer">
+                                </td>
+                                <td class="border border-gray-300 px-3 py-2.5 text-center">
+                                    <input type="radio" name="bs-${state.currentIndex}-${sIdx}" value="S" ${ansMap[sIdx] === 'S' ? 'checked' : ''}
+                                        onchange="selectAnswerBS(${sIdx}, 'S')" class="w-4 h-4 accent-pusmendik-dark cursor-pointer">
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                `;
+                opsiContainer.appendChild(table);
+            }
+
+            document.getElementById('check-ragu').checked = !!state.ragu[state.currentIndex];
+            document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+            const btnNext = document.getElementById('btn-next');
+            if (state.currentIndex === total - 1) {
+                btnNext.className = 'bg-anbk-selesai hover:bg-anbk-selesaiHover text-white font-bold px-4 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm flex items-center space-x-2 shadow-sm transition';
+                btnNext.innerHTML = `<span>Selesai</span> <i class="fa-solid fa-flag-checkered"></i>`;
+            } else {
+                btnNext.className = 'bg-pusmendik-primary hover:bg-pusmendik-hover text-white font-bold px-3 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm flex items-center space-x-2 shadow-sm transition';
+                btnNext.innerHTML = `<span class="hidden sm:inline">Soal Berikutnya</span><span class="sm:hidden">Berikutnya</span> <i class="fa-solid fa-chevron-right"></i>`;
+            }
+
+            renderDrawerGrid();
+        }
+
+        function flashSaved() {
+            saveState();
+            const status = document.getElementById('status-simpan');
+            status.classList.remove('hidden');
+            setTimeout(() => status.classList.add('hidden'), 1500);
+            renderDrawerGrid();
+        }
+
+        function selectAnswerPG(idx) {
+            state.answers[state.currentIndex] = idx;
+            flashSaved();
+        }
+
+        function toggleAnswerPGK(idx, checked) {
+            let arr = Array.isArray(state.answers[state.currentIndex]) ? [...state.answers[state.currentIndex]] : [];
+            if (checked) {
+                if (!arr.includes(idx)) arr.push(idx);
+            } else {
+                arr = arr.filter(item => item !== idx);
+            }
+            state.answers[state.currentIndex] = arr;
+            flashSaved();
+        }
+
+        function selectAnswerBS(sIdx, val) {
+            let map = (state.answers[state.currentIndex] && typeof state.answers[state.currentIndex] === 'object') ? { ...state.answers[state.currentIndex] } : {};
+            map[sIdx] = val;
+            state.answers[state.currentIndex] = map;
+            flashSaved();
+        }
+
+        function toggleRagu() {
+            state.ragu[state.currentIndex] = document.getElementById('check-ragu').checked;
+            saveState();
+            renderDrawerGrid();
+        }
+
+        function prevQuestion() {
+            if (state.currentIndex > 0) {
+                state.currentIndex--;
+                saveState();
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            const total = getQuestions().length;
+            if (state.currentIndex < total - 1) {
+                state.currentIndex++;
+                saveState();
+                renderQuestion();
+            } else {
+                attemptFinishExam();
+            }
+        }
+
+        function goToQuestion(idx) {
+            state.currentIndex = idx;
+            saveState();
+            renderQuestion();
+            toggleDrawer(false);
+        }
+
+        function changeFontSize(delta) {
+            if (delta === 0) state.fontSizeOffset = 0;
+            else state.fontSizeOffset = Math.max(-2, Math.min(4, state.fontSizeOffset + delta));
+            applyFontSize();
+        }
+
+        function applyFontSize() {
+            const base = 15 + (state.fontSizeOffset * 1.5);
+            document.getElementById('soal-stimulus').style.fontSize = `${base}px`;
+            document.getElementById('soal-pertanyaan').style.fontSize = `${base}px`;
+            document.getElementById('soal-opsi').style.fontSize = `${base}px`;
+        }
+
+        function toggleDrawer(open) {
+            const drawer = document.getElementById('drawer-soal');
+            const backdrop = document.getElementById('drawer-backdrop');
+            if (open) {
+                renderDrawerGrid();
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function renderDrawerGrid() {
+            const grid = document.getElementById('grid-daftar-soal');
+            grid.innerHTML = '';
+            const total = getQuestions().length;
+
+            for (let i = 0; i < total; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => goToQuestion(i);
+                const isCurrent = i === state.currentIndex;
+                const isRagu = !!state.ragu[i];
+                const isAnswered = isQuestionAnswered(i);
+
+                let cls = 'bg-white border-2 border-gray-300 text-gray-700';
+                if (isCurrent) cls = 'bg-pusmendik-dark border-2 border-pusmendik-dark text-white ring-2 ring-blue-200';
+                else if (isRagu) cls = 'bg-anbk-ragu border-2 border-anbk-ragu text-white';
+                else if (isAnswered) cls = 'bg-slate-700 border-2 border-slate-700 text-white';
+
+                btn.className = `h-10 rounded-lg font-bold text-sm transition hover:opacity-90 ${cls}`;
+                btn.textContent = i + 1;
+                grid.appendChild(btn);
+            }
+        }
+
+        function startTimer() {
+            stopTimer();
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                if (state.remainingSeconds > 0) {
+                    state.remainingSeconds--;
+                    updateTimerDisplay();
+                    // Auto-save setiap detik agar sisa waktu tetap akurat saat reload/koneksi lambat
+                    saveState();
+                } else {
+                    stopTimer();
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.remainingSeconds / 60);
+            const secs = state.remainingSeconds % 60;
+            document.getElementById('exam-timer').textContent =
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function attemptFinishExam() {
+            const total = getQuestions().length;
+            const unanswered = [];
+            const raguList = [];
+
+            for (let i = 0; i < total; i++) {
+                if (!isQuestionAnswered(i)) unanswered.push(i + 1);
+                if (state.ragu[i]) raguList.push(i + 1);
+            }
+
+            if (unanswered.length > 0) {
+                showModal(
+                    'Belum Semua Soal Terjawab',
+                    `Masih terdapat <strong>${unanswered.length} soal</strong> yang belum lengkap/terjawab (Nomor: ${unanswered.join(', ')}). Silakan lengkapi semua jawaban sebelum menyelesaikan tes.`,
+                    'warning',
+                    [{ text: 'Kembali ke Soal', cls: 'bg-pusmendik-primary text-white', action: closeModal }]
+                );
+                return;
+            }
+
+            if (raguList.length > 0) {
+                showModal(
+                    'Konfirmasi Ragu-ragu',
+                    `Anda masih menandai <strong>${raguList.length} soal ragu-ragu</strong> (Nomor: ${raguList.join(', ')}). Apakah Anda yakin tetap ingin mengakhiri tes?`,
+                    'warning',
+                    [
+                        { text: 'Periksa Lagi', cls: 'bg-gray-200 text-gray-800', action: closeModal },
+                        { text: 'Ya, Selesai Tes', cls: 'bg-anbk-selesai text-white', action: () => { closeModal(); finishExam(); } }
+                    ]
+                );
+                return;
+            }
+
+            showModal(
+                'Konfirmasi Selesai Tes',
+                'Apakah Anda yakin ingin mengakhiri Aplikasi Try Out TKA SD 2027? Anda tidak dapat mengubah jawaban setelah ini.',
+                'info',
+                [
+                    { text: 'Batal', cls: 'bg-gray-200 text-gray-800', action: closeModal },
+                    { text: 'Selesai & Kirim', cls: 'bg-anbk-sukses text-white', action: () => { closeModal(); finishExam(); } }
+                ]
+            );
+        }
+
+        function finishExam() {
+            stopTimer();
+            state.view = 'finish';
+            lastResultPayload = buildResultPayload();
+            localStorage.removeItem(STORAGE_KEY);
+            renderCurrentView();
+            sendResultToSpreadsheet(lastResultPayload);
+        }
+
+        function formatAnswerSummary(q, ans, qIdx) {
+            if (ans === undefined || ans === null) return `${qIdx + 1}:Kosong`;
+            const qType = q.type || 'pg';
+            if (qType === 'pg') {
+                const labels = ['A', 'B', 'C', 'D'];
+                return `${qIdx + 1}:${labels[ans] ?? '-'}`;
+            } else if (qType === 'pgk') {
+                const labels = ['A', 'B', 'C', 'D'];
+                const picked = Array.isArray(ans) ? ans.map(i => labels[i]).join(',') : '-';
+                return `${qIdx + 1}:[${picked}]`;
+            } else if (qType === 'bs') {
+                const vals = q.statements.map((_, sIdx) => ans[sIdx] || '-').join('/');
+                return `${qIdx + 1}:(${vals})`;
+            }
+            return `${qIdx + 1}:-`;
+        }
+
+        function evaluateScore() {
+            const questions = getQuestions();
+            const keys = ANSWER_KEYS[state.user.mapel] || [];
+            let jumlahBenar = 0;
+            const rincianArr = [];
+
+            questions.forEach((q, idx) => {
+                const ans = state.answers[idx];
+                const key = keys[idx];
+                const qType = q.type || 'pg';
+                rincianArr.push(formatAnswerSummary(q, ans, idx));
+
+                if (key === undefined) return;
+                if (qType === 'pg') {
+                    if (ans === key) jumlahBenar++;
+                } else if (qType === 'pgk') {
+                    if (Array.isArray(ans) && Array.isArray(key)) {
+                        const aSorted = [...ans].sort().join(',');
+                        const kSorted = [...key].sort().join(',');
+                        if (aSorted === kSorted) jumlahBenar++;
+                    }
+                } else if (qType === 'bs') {
+                    if (ans && typeof ans === 'object' && typeof key === 'object') {
+                        const allMatch = Object.keys(key).every(k => ans[k] === key[k]);
+                        if (allMatch) jumlahBenar++;
+                    }
+                }
+            });
+
+            const totalSoal = questions.length;
+            const skor = totalSoal > 0 ? Math.round((jumlahBenar / totalSoal) * 100) : 0;
+            return { jumlahBenar, totalSoal, skor, rincianJawaban: rincianArr.join(' | ') };
+        }
+
+        function buildResultPayload() {
+            const evalRes = evaluateScore();
+            const totalDurationSec = appConfig.durationMinutes * 60;
+            const elapsedSec = Math.max(0, totalDurationSec - state.remainingSeconds);
+            const durasiMenit = Math.floor(elapsedSec / 60);
+            const durasiDetik = elapsedSec % 60;
+            const durasiStr = `${durasiMenit} menit ${durasiDetik} detik`;
+
+            return {
+                timestamp: new Date().toLocaleString('id-ID'),
+                tanggalUjian: state.user.tanggal,
+                nama: state.user.nama,
+                kelas: state.user.kelas,
+                sekolah: state.user.sekolah,
+                mapel: state.user.mapel,
+                jumlahBenar: evalRes.jumlahBenar,
+                totalSoal: evalRes.totalSoal,
+                skor: evalRes.skor,
+                durasi: durasiStr,
+                rincianJawaban: evalRes.rincianJawaban
+            };
+        }
+
+        function setSheetStatus(type, message) {
+            const box = document.getElementById('sheet-status-box');
+            const icon = document.getElementById('sheet-status-icon');
+            const text = document.getElementById('sheet-status-text');
+            if (!box || !icon || !text) return;
+
+            text.textContent = message;
+            if (type === 'loading') {
+                box.className = 'rounded-lg p-3 text-xs font-semibold border flex items-center justify-center space-x-2 bg-blue-50 border-blue-200 text-pusmendik-dark';
+                icon.className = 'fa-solid fa-spinner fa-spin';
+            } else if (type === 'success') {
+                box.className = 'rounded-lg p-3 text-xs font-semibold border flex items-center justify-center space-x-2 bg-green-50 border-green-300 text-green-800';
+                icon.className = 'fa-solid fa-circle-check';
+            } else if (type === 'warning') {
+                box.className = 'rounded-lg p-3 text-xs font-semibold border flex items-center justify-center space-x-2 bg-amber-50 border-amber-300 text-amber-800';
+                icon.className = 'fa-solid fa-triangle-exclamation';
+            } else {
+                box.className = 'rounded-lg p-3 text-xs font-semibold border flex items-center justify-center space-x-2 bg-red-50 border-red-300 text-red-700';
+                icon.className = 'fa-solid fa-circle-xmark';
+            }
+        }
+
+        async function sendResultToSpreadsheet(payload) {
+            if (!payload) return;
+
+            setSheetStatus('loading', 'Sedang mengirim jawaban ke server...');
+            try {
+                await fetch(GAS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                setSheetStatus('success', 'Tes selesai dikerjakan. Jawaban sudah terkirim ke server. Terima kasih.');
+            } catch (err) {
+                setSheetStatus('error', 'Gagal mengirim jawaban ke server. Silakan hubungi pengawas/admin.');
+            }
+        }
+
+        function openLogoutModal() {
+            showModal(
+                'Konfirmasi Logout',
+                'Apakah Anda yakin ingin keluar dari aplikasi? Progres simulasi saat ini akan direset.',
+                'info',
+                [
+                    { text: 'Batal', cls: 'bg-gray-200 text-gray-800', action: closeModal },
+                    { text: 'Ya, Keluar', cls: 'bg-anbk-selesai text-white', action: () => { closeModal(); resetToDashboard(); } }
+                ]
+            );
+        }
+
+        function resetToDashboard() {
+            stopTimer();
+            localStorage.removeItem(STORAGE_KEY);
+            state = {
+                view: 'login',
+                user: null,
+                currentIndex: 0,
+                answers: {},
+                ragu: {},
+                remainingSeconds: appConfig.durationMinutes * 60,
+                fontSizeOffset: 0
+            };
+            document.getElementById('form-login').reset();
+            setTodayDate();
+            renderCurrentView();
+        }
+
+        function showModal(title, htmlMessage, type, buttons) {
+            const modal = document.getElementById('app-modal');
+            const header = document.getElementById('modal-header');
+            const icon = document.getElementById('modal-icon');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').innerHTML = htmlMessage;
+
+            if (type === 'warning') {
+                header.className = 'bg-amber-600 text-white px-5 py-3.5 flex items-center space-x-2';
+                icon.className = 'fa-solid fa-triangle-exclamation';
+            } else {
+                header.className = 'bg-pusmendik-dark text-white px-5 py-3.5 flex items-center space-x-2';
+                icon.className = 'fa-solid fa-circle-info';
+            }
+
+            const actionsDiv = document.getElementById('modal-actions');
+            actionsDiv.innerHTML = '';
+            buttons.forEach(b => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `px-4 py-2 rounded-lg text-xs font-bold transition hover:opacity-90 ${b.cls}`;
+                btn.textContent = b.text;
+                btn.onclick = b.action;
+                actionsDiv.appendChild(btn);
+            });
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('app-modal').classList.add('hidden');
+        }
+
+        // ==================== PANEL ADMIN ====================
+        function openAdminAuth() {
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('admin-pin-error').classList.add('hidden');
+            document.getElementById('admin-auth-modal').classList.remove('hidden');
+        }
+        function closeAdminAuth() {
+            document.getElementById('admin-auth-modal').classList.add('hidden');
+        }
+        function verifyAdminPin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === 'devrix26') {
+                closeAdminAuth();
+                document.getElementById('admin-token-input').value = appConfig.token;
+                document.getElementById('admin-timer-input').value = appConfig.durationMinutes;
+                const uploadStatus = document.getElementById('admin-upload-status');
+                if (uploadStatus) uploadStatus.classList.add('hidden');
+                document.getElementById('admin-panel-modal').classList.remove('hidden');
+            } else {
+                document.getElementById('admin-pin-error').classList.remove('hidden');
+            }
+        }
+        function closeAdminPanel() {
+            document.getElementById('admin-panel-modal').classList.add('hidden');
+        }
+        function saveAdminSettings() {
+            const newToken = document.getElementById('admin-token-input').value.trim().toUpperCase();
+            const newDur = parseInt(document.getElementById('admin-timer-input').value, 10);
+            if (!newToken || isNaN(newDur) || newDur < 1) return;
+            appConfig.token = newToken;
+            appConfig.durationMinutes = newDur;
+            localStorage.setItem('tka_sd_2027_config', JSON.stringify(appConfig));
+
+            // Simpan otomatis ke sheet Konfigurasi di Google Spreadsheet
+            fetch(GAS_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'saveConfig',
+                    token: newToken,
+                    durationMinutes: newDur
+                })
+            }).finally(() => {
+                showModal('Berhasil Disimpan', `Token aktif diperbarui menjadi <strong>${newToken}</strong> dan durasi timer menjadi <strong>${newDur} menit</strong> (tersimpan lokal & dikirim ke Spreadsheet).`, 'info', [
+                    { text: 'OK', cls: 'bg-pusmendik-primary text-white', action: closeModal }
+                ]);
+            });
+        }
+
+        // Mengambil Bank Soal dari Google Spreadsheet jika sudah terisi
+        async function fetchQuestionsFromSheet(mapel) {
+            try {
+                const res = await fetch(`${GAS_URL}?action=getQuestions&mapel=${encodeURIComponent(mapel)}`);
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && data.status === 'success' && Array.isArray(data.questions) && data.questions.length > 0) {
+                    DEFAULT_QUESTIONS[mapel] = data.questions;
+                    if (Array.isArray(data.keys) && data.keys.length === data.questions.length) {
+                        ANSWER_KEYS[mapel] = data.keys;
+                    }
+                    return data.questions.length;
+                }
+            } catch (e) {
+                console.warn(`Gagal memuat Bank Soal ${mapel} dari Spreadsheet:`, e);
+            }
+            return 0;
+        }
+
+        async function initBankSoalSheets() {
+            const st = document.getElementById('admin-bank-status');
+            if (st) {
+                st.classList.remove('hidden');
+                st.textContent = 'Membuat/memeriksa sheet Bank Soal Matematika & Bahasa Indonesia...';
+            }
+            try {
+                const res = await fetch(`${GAS_URL}?action=initBankSoal`);
+                const data = await res.json();
+                if (st) st.textContent = data.message || 'Sheet Bank Soal siap digunakan di Google Spreadsheet.';
+            } catch (e) {
+                if (st) st.textContent = 'Gagal menghubungi Spreadsheet. Pastikan Code.gs sudah di-deploy ulang (Versi Baru).';
+            }
+        }
+
+        async function syncBankSoalFromSheet(mapel) {
+            const st = document.getElementById('admin-bank-status');
+            if (st) {
+                st.classList.remove('hidden');
+                st.textContent = `Memuat Bank Soal ${mapel} dari Spreadsheet...`;
+            }
+            const count = await fetchQuestionsFromSheet(mapel);
+            if (st) {
+                if (count > 0) {
+                    st.textContent = `Berhasil memuat ${count} soal ${mapel} dari Spreadsheet!`;
+                } else {
+                    st.textContent = `Sheet ${mapel} masih kosong atau belum bisa diakses. Menggunakan soal bawaan.`;
+                }
+            }
+            if (state.view === 'exam' && state.user && state.user.mapel === mapel) {
+                renderQuestion();
+            }
+        }
+
+        // ==================== UNDUH, UNGGAH JSON & PUSH KE SPREADSHEET ====================
+        function downloadBankSoalJSON() {
+            const mapel = document.getElementById('admin-json-mapel').value;
+            const questions = DEFAULT_QUESTIONS[mapel] || [];
+            const keys = ANSWER_KEYS[mapel] || [];
+            const payload = {
+                mapel: mapel,
+                exportedAt: new Date().toISOString(),
+                questions: questions,
+                keys: keys
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const slug = mapel.toLowerCase().replace(/\s+/g, '_');
+            a.href = url;
+            a.download = `bank_soal_${slug}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            const st = document.getElementById('admin-upload-status');
+            if (st) {
+                st.classList.remove('hidden');
+                st.textContent = `Berhasil mengunduh bank_soal_${slug}.json (${questions.length} soal).`;
+            }
+        }
+
+        function handleUploadBankSoalJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const mapel = document.getElementById('admin-json-mapel').value;
+            const st = document.getElementById('admin-upload-status');
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    let newQuestions = [];
+                    let newKeys = [];
+
+                    if (Array.isArray(parsed)) {
+                        newQuestions = parsed;
+                        newKeys = parsed.map(q => q.key ?? 0);
+                    } else if (parsed && Array.isArray(parsed.questions)) {
+                        newQuestions = parsed.questions;
+                        newKeys = Array.isArray(parsed.keys) ? parsed.keys : parsed.questions.map(q => q.key ?? 0);
+                    } else {
+                        throw new Error('Format JSON harus berupa array soal atau objek { questions: [], keys: [] }.');
+                    }
+
+                    if (newQuestions.length === 0) throw new Error('Daftar soal di dalam file JSON kosong.');
+
+                    DEFAULT_QUESTIONS[mapel] = newQuestions;
+                    if (newKeys.length === newQuestions.length) {
+                        ANSWER_KEYS[mapel] = newKeys;
+                    }
+
+                    if (st) {
+                        st.classList.remove('hidden');
+                        st.textContent = `Berhasil memuat ${newQuestions.length} soal ${mapel} dari file JSON. Klik "Push ke Spreadsheet" untuk menyimpan ke server.`;
+                    }
+                    if (state.view === 'exam' && state.user && state.user.mapel === mapel) {
+                        renderQuestion();
+                    }
+                } catch (err) {
+                    if (st) {
+                        st.classList.remove('hidden');
+                        st.textContent = `Gagal membaca JSON: ${err.message}`;
+                    }
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        async function pushBankSoalToSheet() {
+            const mapel = document.getElementById('admin-json-mapel').value;
+            const questions = DEFAULT_QUESTIONS[mapel] || [];
+            const keys = ANSWER_KEYS[mapel] || [];
+            const st = document.getElementById('admin-upload-status');
+
+            if (questions.length === 0) {
+                if (st) {
+                    st.classList.remove('hidden');
+                    st.textContent = `Tidak ada soal ${mapel} untuk dikirim.`;
+                }
+                return;
+            }
+
+            if (st) {
+                st.classList.remove('hidden');
+                st.textContent = `Mengirim ${questions.length} soal ${mapel} ke Google Spreadsheet...`;
+            }
+
+            try {
+                await fetch(GAS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'saveBankSoal',
+                        mapel: mapel,
+                        questions: questions,
+                        keys: keys
+                    })
+                });
+                if (st) {
+                    st.textContent = `Berhasil push ${questions.length} soal ${mapel} ke sheet Bank Soal ${mapel} di Spreadsheet!`;
+                }
+            } catch (err) {
+                if (st) {
+                    st.textContent = `Gagal push ke Spreadsheet. Pastikan koneksi stabil dan Code.gs sudah di-deploy ulang.`;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
